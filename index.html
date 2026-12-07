@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Cưới Online | Ngọc Sơn &amp; Kim Chi</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Thư pháp mềm mại, Serif thanh lịch & Sans hiện đại -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            moss: {
+              50: '#f4f7f1',
+              100: '#e5ece0',
+              200: '#cad8c0',
+              300: '#a6bc94',
+              400: '#7f9b67',
+              500: '#5d7c45',
+              600: '#44602e',
+              700: '#314b20',
+              800: '#264818',
+              900: '#19320f',
+            },
+            cream: {
+              50: '#fdfcf9',
+              100: '#faf8f2',
+              200: '#f2efe6',
+              300: '#e4dfd0',
+            }
+          },
+          fontFamily: {
+            script: ['"Alex Brush"', 'cursive'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. NỀN GIẤY MỸ THUẬT TRẮNG KEM (#faf8f2) & MÀU CHỦ ĐẠO (#264818)
+    ===================================================================== */
+    .paper-cream {
+      background-color: #faf8f2;
+      background-image:
+        radial-gradient(rgba(38, 72, 24, 0.05) 0.85px, transparent 0),
+        radial-gradient(rgba(138, 124, 96, 0.045) 0.85px, #faf8f2 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    body {
+      background-color: #eae6dc;
+      color: #264818;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       2. HIỆU ỨNG MỞ BAO THƯ 3D (ENVELOPE INTRO OVERLAY)
+    ===================================================================== */
+    #envelope-screen {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.95s;
+    }
+
+    #envelope-screen.is-dismissed {
+      opacity: 0;
+      transform: scale(1.05);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-stage {
+      perspective: 1400px;
+    }
+
+    /* Nắp bao thư gập mở 3D ngược ra sau */
+    .envelope-flap-3d {
+      transform-origin: 50% 0%;
+      transform-style: preserve-3d;
+      transition: transform 0.92s cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+
+    .envelope-stage.is-opening .envelope-flap-3d {
+      transform: rotateX(180deg);
+    }
+
+    /* Tấm thiệp trắng bên trong khẽ trượt lên khi bao thư mở */
+    .letter-card-rise {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+                  opacity 0.6s ease 0.14s;
+    }
+
+    .envelope-stage.is-opening .letter-card-rise {
+      opacity: 1;
+      transform: translateY(-34px);
+    }
+
+    /* Cụm hoa sen & lá sen chuyển động nở nhẹ */
+    .lotus-top-group {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.is-opening .lotus-top-group {
+      transform: translate(-11px, -12px) scale(1.07) rotate(-4deg);
+    }
+
+    .lotus-bottom-group {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.is-opening .lotus-bottom-group {
+      transform: translate(11px, 8px) scale(1.06) rotate(4deg);
+    }
+
+    .pearl-strand-group {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.is-opening .pearl-strand-group {
+      transform: translate(-7px, 8px) rotate(-6deg);
+    }
+
+    /* Dấu sáp rung nhẹ trước khi mở và mờ dần khi chạm */
+    @keyframes waxWobble {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      20% { transform: translate(-50%, -50%) rotate(-5deg) scale(1.04); }
+      45% { transform: translate(-50%, -50%) rotate(5deg) scale(1.05); }
+      70% { transform: translate(-50%, -50%) rotate(-3deg) scale(1.02); }
+    }
+
+    .wax-seal-btn {
+      animation: waxWobble 2.6s ease-in-out infinite;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.4s ease;
+    }
+
+    .envelope-stage.is-opening .wax-seal-btn {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.3) rotate(12deg);
+      opacity: 0;
+    }
+
+    @keyframes handPointerTap {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-5px, -6px) scale(0.9); }
+    }
+
+    .hand-pointer-anim {
+      animation: handPointerTap 1.45s ease-in-out infinite;
+    }
+
+    /* Trang thiệp chính mở ra mượt mà sau khi gập bao thư */
+    #main-invitation-shell {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.85s ease;
+    }
+
+    #main-invitation-shell.is-locked {
+      opacity: 0.2;
+      transform: translateY(20px) scale(0.988);
+    }
+
+    #main-invitation-shell.is-unlocked {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* =====================================================================
+       3. HIỆU ỨNG XUẤT HIỆN RIÊNG BIỆT CHO CHỮ (TEXT REVEAL) & HÌNH ẢNH (IMAGE REVEAL)
+    ===================================================================== */
+
+    /* --- Chữ xuất hiện: trôi nhẹ từ dưới lên, mờ dần vào nét & giãn chữ tinh tế --- */
+    .reveal-text {
+      opacity: 0;
+      transform: translateY(22px);
+      letter-spacing: 0.04em;
+      transition: opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+                  letter-spacing 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--stagger, 0ms);
+      will-change: opacity, transform, letter-spacing;
+    }
+
+    .reveal-text.from-left {
+      transform: translateX(-20px) translateY(14px);
+    }
+
+    .reveal-text.from-right {
+      transform: translateX(20px) translateY(14px);
+    }
+
+    .reveal-text.is-revealed {
+      opacity: 1;
+      transform: translateY(0) translateX(0);
+      letter-spacing: var(--target-tracking, normal);
+    }
+
+    /* --- Hình ảnh xuất hiện: thu phóng nhẹ từ 1.06 về 1.0, nâng khung & làm nét êm ái --- */
+    .reveal-image {
+      opacity: 0;
+      transform: translateY(26px) scale(1.05);
+      filter: blur(4px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--stagger, 0ms);
+      will-change: opacity, transform, filter;
+    }
+
+    .reveal-image.from-left {
+      transform: translateX(-22px) translateY(16px) scale(1.04);
+    }
+
+    .reveal-image.from-right {
+      transform: translateX(22px) translateY(16px) scale(1.04);
+    }
+
+    .reveal-image.is-revealed {
+      opacity: 1;
+      transform: translateY(0) translateX(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* =====================================================================
+       4. HẠT SÁNG / CÁNH HOA LI TI BAY CHẬM RÃI & ÁNH SÁNG LƯỚT NHẸ
+    ===================================================================== */
+    @keyframes ambientPetalDrift {
+      0% {
+        transform: translate3d(0, -8%, 0) rotate(0deg);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--petal-opacity, 0.55);
+      }
+      50% {
+        transform: translate3d(var(--drift-x, 14px), 48%, 0) rotate(140deg);
+      }
+      86% {
+        opacity: var(--petal-opacity, 0.55);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift-x, 14px) * -0.4), 108%, 0) rotate(280deg);
+        opacity: 0;
+      }
+    }
+
+    .ambient-mote {
+      position: absolute;
+      top: 0;
+      left: var(--mote-left, 50%);
+      width: var(--mote-size, 10px);
+      height: var(--mote-size, 10px);
+      pointer-events: none;
+      animation: ambientPetalDrift var(--mote-duration, 16s) linear var(--mote-delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    /* Ánh sáng lướt nhẹ (shimmer sweep) tinh tế trên tiêu đề & nút bấm */
+    .shimmer-sweep {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer-sweep::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -85%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-18deg);
+      animation: softShimmerSweep 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes softShimmerSweep {
+      0% { left: -85%; }
+      38% { left: 135%; }
+      100% { left: 135%; }
+    }
+
+    /* Nảy mềm khi chạm/bấm nút */
+    .soft-press {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .soft-press:hover {
+      transform: translateY(-1.5px) scale(1.015);
+    }
+
+    .soft-press:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       5. CHUYỂN ĐỘNG TỰ NHIÊN BÊN TRONG TRANG CHÍNH
+    ===================================================================== */
+    @keyframes gentleKenBurns {
+      0% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.05) translateY(-5px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .hero-gentle-motion {
+      animation: gentleKenBurns 18s ease-in-out infinite;
+    }
+
+    @keyframes chibiGentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.2deg); }
+    }
+
+    .chibi-gentle-motion {
+      animation: chibiGentleFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes heartBeatSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .heart-ring-motion {
+      animation: heartBeatSoft 2.1s ease-in-out infinite;
+    }
+
+    /* Đĩa nhạc xoay & nốt nhạc bay lên */
+    @keyframes discSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .disc-spinning {
+      animation: discSpin 7s linear infinite;
+    }
+
+    @keyframes noteRise {
+      0% {
+        opacity: 0;
+        transform: translateY(4px) translateX(0) scale(0.8);
+      }
+      28% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-28px) translateX(9px) scale(1.12);
+      }
+    }
+
+    .note-rise-a {
+      animation: noteRise 2.2s ease-out infinite;
+    }
+
+    .note-rise-b {
+      animation: noteRise 2.2s ease-out 1.1s infinite;
+    }
+
+    /* Lớp sương trắng mờ dần ở chân ảnh Hero & đỉnh ảnh Footer */
+    .mist-fade-bottom {
+      background: linear-gradient(
+        to bottom,
+        rgba(250, 248, 242, 0) 0%,
+        rgba(250, 248, 242, 0.32) 38%,
+        rgba(250, 248, 242, 0.92) 74%,
+        #faf8f2 100%
+      );
+    }
+
+    .mist-fade-top {
+      background: linear-gradient(
+        to bottom,
+        #faf8f2 0%,
+        rgba(250, 248, 242, 0.92) 32%,
+        rgba(250, 248, 242, 0.45) 68%,
+        rgba(250, 248, 242, 0.08) 100%
+      );
+    }
+
+    /* Vòm tròn xanh rêu phần Địa điểm tổ chức */
+    .arch-top-moss {
+      border-top-left-radius: 50% 108px;
+      border-top-right-radius: 50% 108px;
+    }
+
+    /* Chuyển tiếp mượt cho từng slide ảnh trong album */
+    .album-slide-card {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s ease;
+    }
+
+    /* Ẩn thanh cuộn cho dải thumbnail ngang nhưng vẫn cuộn/chạm mượt */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-moss-200 selection:text-moss-900">
+
+  <!-- Toast thông báo nổi -->
+  <div id="toast-banner" class="fixed top-5 left-1/2 -translate-x-1/2 z-[130] pointer-events-none opacity-0 -translate-y-3 transition-all duration-300 max-w-[92vw]">
+    <div class="bg-[#264818] text-white px-5 py-2.5 rounded-full shadow-xl border border-white/25 flex items-center gap-2 text-xs sm:text-sm font-medium">
+      <svg class="w-4 h-4 text-[#cad8c0] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+      </svg>
+      <span id="toast-text">Thao tác thành công!</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       1. MÀN HÌNH MỞ BAO THƯ TƯƠNG TÁC 3D Ở TRÊN CÙNG
+  ====================================================================== -->
+  <div
+    id="envelope-screen"
+    onclick="openEnvelopeExperience()"
+    role="button"
+    tabindex="0"
+    aria-label="Chạm để mở bao thư thiệp cưới"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEnvelopeExperience();}"
+    class="paper-cream fixed inset-0 z-50 flex flex-col items-center justify-between px-5 py-8 sm:py-11 overflow-y-auto cursor-pointer select-none"
+  >
+    <!-- Phần trên: TRÂN TRỌNG KÍNH MỜI ! & Tên thư pháp ?guest=... -->
+    <div class="w-full max-w-md mx-auto text-center pt-2 sm:pt-4">
+      <p class="font-serif uppercase tracking-[0.14em] text-[#264818] text-lg sm:text-2xl font-semibold mb-3">
+        TRÂN TRỌNG KÍNH MỜI !
+      </p>
+      <div class="inline-block px-2">
+        <p class="font-script text-[2.35rem] sm:text-5xl text-[#264818] leading-snug pb-1 border-b border-dotted border-[#264818]/65">
+          <span id="envelope-guest-name">Bạn Cường + người thương</span>
+          <span class="text-xl sm:text-2xl align-middle">❤️</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Phần giữa: Bao thư xanh rêu + Hoa sen + Ngọc trai + Lá sen & 2 bướm + Dấu sáp -->
+    <div class="relative w-full max-w-[336px] sm:max-w-[380px] my-8 flex items-center justify-center">
+      <div id="envelope-stage" class="envelope-stage relative w-full aspect-[1.36/1]">
+
+        <!-- Cụm Hoa sen trắng, búp sen xanh, đài sen & lá sen góc trên bên trái -->
+        <svg viewBox="0 0 190 155" class="lotus-top-group w-36 h-28 sm:w-44 sm:h-36 absolute -top-12 -left-7 sm:-top-14 sm:-left-9 z-10 pointer-events-none drop-shadow-sm" fill="none" aria-hidden="true">
+          <ellipse cx="56" cy="116" rx="46" ry="23" transform="rotate(-14 56 116)" fill="#4d7a36" stroke="#2c541b" stroke-width="1.4"/>
+          <path d="M56 116L25 102M56 116L90 105M56 116L50 136" stroke="#7ba85c" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M76 135C78 98 73 74 65 56" stroke="#3b6626" stroke-width="3" stroke-linecap="round"/>
+          <path d="M110 136C116 106 122 83 126 64" stroke="#3b6626" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M95 136C97 115 98 100 98 87" stroke="#4d7837" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="98" cy="81" r="7.5" fill="#6b964c" stroke="#2f571e" stroke-width="1.2"/>
+          <circle cx="98" cy="81" r="4" fill="#e0c56e"/>
+          <path d="M126 65C114 48 117 26 127 14C137 26 139 48 126 65Z" fill="#7aa657" stroke="#2f571e" stroke-width="1.4"/>
+          <path d="M126 65C121 47 123 29 127 16" stroke="#c0dc9f" stroke-width="1.1" stroke-linecap="round"/>
+          <path d="M65 62C46 56 34 39 38 22C50 31 60 44 65 62Z" fill="#eef5ea" stroke="#4a6d36" stroke-width="1.3"/>
+          <path d="M65 62C84 56 96 39 92 22C80 31 70 44 65 62Z" fill="#eef5ea" stroke="#4a6d36" stroke-width="1.3"/>
+          <path d="M65 62C52 45 52 22 65 10C78 22 78 45 65 62Z" fill="#ffffff" stroke="#4a6d36" stroke-width="1.3"/>
+          <path d="M65 63C42 63 23 54 19 41C35 43 50 51 65 63Z" fill="#dfe9d8" stroke="#4a6d36" stroke-width="1.2"/>
+          <path d="M65 63C88 63 107 54 111 41C95 43 80 51 65 63Z" fill="#dfe9d8" stroke="#4a6d36" stroke-width="1.2"/>
+          <ellipse cx="65" cy="56" rx="8.5" ry="5" fill="#e6c35c"/>
+        </svg>
+
+        <!-- Thân bao thư xanh rêu có vân giấy -->
+        <div class="relative w-full h-full rounded-[4px] bg-gradient-to-b from-[#3f552b] via-[#344822] to-[#264818] shadow-[0_14px_30px_rgba(24,42,14,0.25)] border border-[#233216] z-20 overflow-visible">
+          <div class="absolute inset-0 opacity-20 pointer-events-none rounded-[4px]" style="background-image: radial-gradient(#ffffff 0.65px, transparent 0), radial-gradient(#0b1406 0.65px, transparent 0); background-size: 13px 13px; background-position: 0 0, 6px 6px;"></div>
+
+          <div class="letter-card-rise opacity-0 absolute inset-x-4 top-3 bottom-3 bg-[#fcfbf8] rounded border border-[#264818]/25 shadow-md flex flex-col items-center justify-center z-10 pointer-events-none">
+            <p class="font-serif uppercase tracking-[0.18em] text-[10px] text-[#264818]/70">Save The Date</p>
+            <p class="font-script text-2xl text-[#264818] mt-0.5" data-bind="coupleScript">Ngọc Sơn &amp; Kim Chi</p>
+          </div>
+
+          <svg viewBox="0 0 380 280" class="relative z-20 w-full h-full pointer-events-none rounded-[4px]" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="0,0 194,154 0,280" fill="#354923" stroke="#536e3a" stroke-opacity="0.45" stroke-width="1.2"/>
+            <polygon points="380,0 186,154 380,280" fill="#30421f" stroke="#536e3a" stroke-opacity="0.45" stroke-width="1.2"/>
+            <polygon points="0,280 190,136 380,280" fill="#293b1a" stroke="#5e7c42" stroke-opacity="0.5" stroke-width="1.3"/>
+          </svg>
+
+          <!-- Nắp phong bì trên gập mở 3D -->
+          <div class="envelope-flap-3d absolute inset-x-0 top-0 h-[58%] z-30 pointer-events-none">
+            <svg viewBox="0 0 380 162" class="w-full h-full drop-shadow-[0_5px_9px_rgba(0,0,0,0.28)]" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points="0,0 380,0 190,156" fill="#42582d" stroke="#668549" stroke-opacity="0.6" stroke-width="1.4"/>
+              <line x1="2" y1="1" x2="190" y2="154" stroke="#85a665" stroke-opacity="0.3" stroke-width="1"/>
+              <line x1="378" y1="1" x2="190" y2="154" stroke="#85a665" stroke-opacity="0.3" stroke-width="1"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Dấu sáp đồng có biểu tượng tay chạm -->
+        <div class="wax-seal-btn shimmer-sweep absolute left-1/2 top-[53%] z-40 w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-br from-[#ba8d5a] via-[#966a3c] to-[#6e4923] border-2 border-[#d4ab7a]/85 shadow-[0_7px_16px_rgba(0,0,0,0.36),inset_0_2px_4px_rgba(255,242,215,0.45)] flex items-center justify-center pointer-events-none">
+          <svg viewBox="0 0 80 80" class="w-14 h-14 text-[#f5dfb8]" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+            <circle cx="40" cy="40" r="25" stroke="currentColor" stroke-opacity="0.65" stroke-width="1.5"/>
+            <path d="M29 46C29 33 36 26 42 26C47 26 50 30 48 35C46 39 40 40 35 40C42 40 50 43 50 49C50 53 45 55 38 55" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M44 45L53 53" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+
+          <svg viewBox="0 0 64 64" class="hand-pointer-anim w-12 h-12 absolute -bottom-3 -right-3 drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]" fill="none" aria-hidden="true">
+            <path d="M15 10V17M9 16H16M11 11L15 15" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M25 35V19C25 16.8 26.8 15 29 15C31.2 15 33 16.8 33 19V30H35.5C37.2 30 38.5 31.3 38.5 33V34H41C42.7 34 44 35.3 44 37V38H46.5C48.2 38 49.5 39.3 49.5 41V46C49.5 52.5 44.5 57 38 57H31.5C26.2 57 22 53.5 19.2 48.2L16.5 43.2C15.5 41.3 16.2 38.9 18.1 37.9C19.9 37 22.2 37.6 23.3 39.4L25 42.2V35Z" fill="#ffffff" stroke="#1e2d18" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- Chuỗi ngọc trai góc dưới bên trái -->
+        <svg viewBox="0 0 130 105" class="pearl-strand-group w-28 h-24 sm:w-32 sm:h-26 absolute -bottom-11 -left-4 sm:-bottom-12 sm:-left-6 z-30 pointer-events-none" fill="none" aria-hidden="true">
+          <path d="M26 14C26 56 54 74 78 52" stroke="#d8cfc2" stroke-width="1.6" stroke-dasharray="1.5 3"/>
+          <path d="M26 14C22 68 62 94 94 64" stroke="#cfc4b6" stroke-width="1.6" stroke-dasharray="1.5 3"/>
+          <circle cx="26" cy="14" r="10.5" fill="url(#pearlA)" stroke="#c7b9ab" stroke-width="1"/>
+          <circle cx="78" cy="52" r="9.5" fill="url(#pearlB)" stroke="#c7b9ab" stroke-width="1"/>
+          <circle cx="25" cy="29" r="2.6" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="28" cy="43" r="2.8" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="36" cy="56" r="3" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="49" cy="64" r="3" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="64" cy="61" r="2.8" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="25" cy="48" r="2.5" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="33" cy="64" r="2.8" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="47" cy="76" r="3" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="64" cy="79" r="3" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <circle cx="80" cy="73" r="2.8" fill="#f7f3ed" stroke="#c7b9ab" stroke-width="0.7"/>
+          <defs>
+            <radialGradient id="pearlA" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#f3e9e4"/>
+              <stop offset="100%" stop-color="#d4c2b7"/>
+            </radialGradient>
+            <radialGradient id="pearlB" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#f3e9e4"/>
+              <stop offset="100%" stop-color="#d4c2b7"/>
+            </radialGradient>
+          </defs>
+        </svg>
+
+        <!-- Lá sen xanh + 2 bướm trắng góc dưới bên phải -->
+        <svg viewBox="0 0 185 130" class="lotus-bottom-group w-36 h-24 sm:w-44 sm:h-28 absolute -bottom-9 -right-5 sm:-bottom-10 sm:-right-7 z-30 pointer-events-none drop-shadow-sm" fill="none" aria-hidden="true">
+          <ellipse cx="105" cy="78" rx="64" ry="30" transform="rotate(-8 105 78)" fill="#5c8a3e" stroke="#2f571e" stroke-width="1.5"/>
+          <ellipse cx="105" cy="78" rx="56" ry="25" transform="rotate(-8 105 78)" stroke="#88b865" stroke-opacity="0.55" stroke-width="1"/>
+          <path d="M105 78L56 72M105 78L158 68M105 78L82 102M105 78L134 98M105 78L88 54" stroke="#85b563" stroke-width="1.2" stroke-linecap="round"/>
+          <g transform="translate(84, 46) rotate(-14)">
+            <path d="M0 6C-6 -2 -14 -1 -12 5C-10 9 -4 9 0 7Z" fill="#ffffff" stroke="#5d7c4a" stroke-width="1"/>
+            <path d="M0 6C6 -2 14 -1 12 5C10 9 4 9 0 7Z" fill="#ffffff" stroke="#5d7c4a" stroke-width="1"/>
+            <path d="M0 7C-4 11 -9 12 -7 15C-5 17 -1 14 0 8Z" fill="#f2f6ef" stroke="#5d7c4a" stroke-width="0.9"/>
+            <path d="M0 7C4 11 9 12 7 15C5 17 1 14 0 8Z" fill="#f2f6ef" stroke="#5d7c4a" stroke-width="0.9"/>
+            <line x1="0" y1="3" x2="0" y2="12" stroke="#264818" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(132, 34) rotate(12)">
+            <path d="M0 6C-6 -2 -14 -1 -12 5C-10 9 -4 9 0 7Z" fill="#ffffff" stroke="#5d7c4a" stroke-width="1"/>
+            <path d="M0 6C6 -2 14 -1 12 5C10 9 4 9 0 7Z" fill="#ffffff" stroke="#5d7c4a" stroke-width="1"/>
+            <path d="M0 7C-4 11 -9 12 -7 15C-5 17 -1 14 0 8Z" fill="#f2f6ef" stroke="#5d7c4a" stroke-width="0.9"/>
+            <path d="M0 7C4 11 9 12 7 15C5 17 1 14 0 8Z" fill="#f2f6ef" stroke="#5d7c4a" stroke-width="0.9"/>
+            <line x1="0" y1="3" x2="0" y2="12" stroke="#264818" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Dòng hướng dẫn chạm mở -->
+    <div class="w-full text-center pb-3 sm:pb-5">
+      <p class="font-serif uppercase tracking-[0.2em] text-[#264818] text-xs sm:text-sm font-semibold">
+        - VUI LÒNG CHẠM ĐỂ MỞ -
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       NÚT ĐĨA NHẠC Ở GÓC DƯỚI TRÁI (NỐT NHẠC BAY LÊN & XOAY NHẸ KHI PHÁT)
+  ====================================================================== -->
+  <div class="fixed bottom-5 left-4 z-40">
+    <span id="music-note-1" class="hidden note-rise-a absolute -top-4 left-2 text-[#111111] text-sm font-bold pointer-events-none select-none">♪</span>
+    <span id="music-note-2" class="hidden note-rise-b absolute -top-5 right-1 text-[#111111] text-xs font-bold pointer-events-none select-none">♫</span>
+
+    <button
+      id="music-toggle-btn"
+      type="button"
+      onclick="toggleMusic()"
+      aria-label="Bật hoặc tắt nhạc nền"
+      title="Bật / Tắt nhạc nền"
+      class="soft-press w-12 h-12 rounded-full bg-white/95 hover:bg-white text-[#111111] shadow-[0_4px_14px_rgba(0,0,0,0.18)] border-2 border-[#111111] flex items-center justify-center"
+    >
+      <div id="music-disc-ring" class="w-9 h-9 rounded-full border border-[#111111]/40 flex items-center justify-center">
+        <svg class="w-4 h-4 text-[#111111]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       2. TRANG THIỆP CƯỚI CHÍNH (8 PHẦN NỘI DUNG + HẠT SÁNG & CÁNH HOA BAY)
+  ====================================================================== -->
+  <main id="main-invitation-shell" class="is-locked paper-cream max-w-[480px] mx-auto shadow-2xl overflow-hidden relative">
+
+    <!-- Lớp hạt sáng & cánh hoa/lá li ti bay chậm rãi trên nền trang -->
+    <div id="ambient-motelayer" class="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 pointer-events-none overflow-hidden" aria-hidden="true"></div>
+
+    <!-- PHẦN 1: HERO SECTION -->
+    <section class="relative w-full h-[86vh] min-h-[540px] max-h-[740px] overflow-hidden bg-[#e5ece0]">
+      <div id="hero-photo-frame" class="reveal-image w-full h-full" style="--stagger: 80ms;">
+        <div class="hero-gentle-motion w-full h-full">
+          <svg viewBox="0 0 480 680" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh cặp đôi cô dâu chú rể">
+            <defs>
+              <linearGradient id="heroSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dfe8d8"/>
+                <stop offset="55%" stop-color="#eef2ea"/>
+                <stop offset="100%" stop-color="#faf8f2"/>
+              </linearGradient>
+              <linearGradient id="heroCurtainMoss" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3c5e2b"/>
+                <stop offset="60%" stop-color="#264818"/>
+                <stop offset="100%" stop-color="#1b3511"/>
+              </linearGradient>
+            </defs>
+            <rect width="480" height="680" fill="url(#heroSkyGrad)"/>
+            <polygon points="0,0 190,0 110,430 0,390" fill="url(#heroCurtainMoss)" opacity="0.9"/>
+            <polygon points="480,0 290,0 370,430 480,390" fill="url(#heroCurtainMoss)" opacity="0.9"/>
+            <ellipse cx="240" cy="480" rx="190" ry="70" fill="#264818" opacity="0.1"/>
+            <g transform="translate(245, 130)">
+              <path d="M52 135L35 330H88L105 135Z" fill="#242923"/>
+              <path d="M62 135L78 215L94 135Z" fill="#ffffff"/>
+              <path d="M74 148L78 154L82 148L81 178L78 184L75 178Z" fill="#264818"/>
+              <circle cx="78" cy="86" r="42" fill="#fce4d4" stroke="#7c5a46" stroke-width="1.5"/>
+              <path d="M36 82C36 45 58 34 80 35C103 36 120 52 119 82C112 62 96 56 78 58C60 60 45 58 36 82Z" fill="#2b211a"/>
+              <path d="M63 88C67 85 71 85 74 88" stroke="#2b211a" stroke-width="2" stroke-linecap="round"/>
+              <path d="M84 88C88 85 92 85 95 88" stroke="#2b211a" stroke-width="2" stroke-linecap="round"/>
+              <path d="M72 104C77 109 83 109 88 104" stroke="#9e5347" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(115, 125)">
+              <path d="M65 65C32 105 24 220 38 355H142C148 225 132 110 102 65Z" fill="#ffffff" fill-opacity="0.72" stroke="#d8ddd3" stroke-width="1.5"/>
+              <path d="M68 140L24 365C68 382 118 380 156 355L106 140Z" fill="#ffffff" stroke="#c8cfc2" stroke-width="1.6"/>
+              <path d="M68 140C68 162 106 162 106 140L102 182C88 190 80 190 70 182Z" fill="#f7f9f5" stroke="#c8cfc2" stroke-width="1.3"/>
+              <circle cx="86" cy="92" r="40" fill="#fce8dc" stroke="#7c5a46" stroke-width="1.5"/>
+              <path d="M46 88C46 52 66 42 86 42C106 42 126 52 126 88C116 66 98 62 86 68C74 62 56 66 46 88Z" fill="#3a281e"/>
+              <path d="M66 44L86 30L106 44L98 51L86 41L74 51Z" fill="#f5e6b3" stroke="#b89846" stroke-width="1.2"/>
+              <path d="M72 94C75 91 79 91 82 94" stroke="#3a281e" stroke-width="2" stroke-linecap="round"/>
+              <path d="M92 94C95 91 99 91 102 94" stroke="#3a281e" stroke-width="2" stroke-linecap="round"/>
+              <path d="M81 108C85 113 90 113 94 108" stroke="#b55b65" stroke-width="2.2" stroke-linecap="round"/>
+              <g transform="translate(115, 215)">
+                <circle cx="0" cy="0" r="11" fill="#ffffff" stroke="#b8c4b0" stroke-width="1.2"/>
+                <circle cx="14" cy="-6" r="10" fill="#f7faf4" stroke="#b8c4b0" stroke-width="1.2"/>
+                <circle cx="12" cy="11" r="10" fill="#ffffff" stroke="#b8c4b0" stroke-width="1.2"/>
+                <circle cx="-10" cy="10" r="9.5" fill="#f7faf4" stroke="#b8c4b0" stroke-width="1.2"/>
+                <ellipse cx="22" cy="4" rx="11" ry="5" transform="rotate(20 22 4)" fill="#5c8241"/>
+                <ellipse cx="-16" cy="-5" rx="10" ry="4.5" transform="rotate(-25 -16 -5)" fill="#5c8241"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Lớp sương trắng mờ dần ở chân ảnh -->
+      <div class="mist-fade-bottom absolute inset-x-0 bottom-0 h-[52%] pointer-events-none"></div>
+
+      <!-- Tên cặp đôi xanh rêu đậm hiện rõ ngay khi mở bao thư -->
+      <div class="reveal-text shimmer-sweep rounded-2xl absolute inset-x-4 bottom-7 sm:bottom-9 z-10 text-center px-4 py-2" style="--stagger: 220ms; --target-tracking: 0.06em;">
+        <h1 class="font-serif uppercase tracking-[0.06em] text-[2.35rem] sm:text-[2.75rem] font-normal text-[#264818] leading-none" data-bind="groomNameUpper">
+          NGỌC SƠN
+        </h1>
+        <p class="font-script text-4xl sm:text-[2.75rem] text-[#264818] my-0.5 leading-none">&amp;</p>
+        <h1 class="font-serif uppercase tracking-[0.06em] text-[2.35rem] sm:text-[2.75rem] font-normal text-[#264818] leading-none" data-bind="brideNameUpper">
+          KIM CHI
+        </h1>
+      </div>
+    </section>
+
+    <!-- PHẦN 2: CÂU TRÍCH DẪN, 2 CỘT GIA ĐÌNH, CHIBI, CHỮ KÝ & KHỐI 2 ẢNH NỀN XANH RÊU -->
+    <section class="pt-4 pb-2">
+      <div class="reveal-text px-5 text-center mb-7" style="--stagger: 80ms;">
+        <p class="font-script text-[1.85rem] sm:text-[2.1rem] text-[#264818] leading-[1.35]" data-bind="heroQuoteHtml">
+          “Hôn nhân là chuyện cả đời,<br />
+          Yêu người vừa ý, cưới người mình thương...”
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 px-4 text-center mb-5">
+        <div class="flex flex-col items-center">
+          <div class="reveal-text from-left" style="--stagger: 90ms;">
+            <p class="font-serif uppercase text-[12px] sm:text-[13px] tracking-[0.04em] text-[#264818] font-semibold mb-1">NHÀ TRAI:</p>
+            <p class="font-serif uppercase text-[12px] sm:text-[13px] text-[#264818] leading-snug">
+              ÔNG: <span data-bind="groomFather">TRẦN VĂN TUYẾN</span>
+            </p>
+            <p class="font-serif uppercase text-[12px] sm:text-[13px] text-[#264818] leading-snug mb-3">
+              BÀ: <span data-bind="groomMother">NGUYỄN THỊ BIÊN</span>
+            </p>
+          </div>
+
+          <div class="reveal-image from-left" style="--stagger: 160ms;">
+            <svg viewBox="0 0 110 135" class="chibi-gentle-motion w-24 h-28 my-1" fill="none" aria-label="Chibi Chú Rể">
+              <ellipse cx="56" cy="126" rx="22" ry="4.5" fill="#264818" fill-opacity="0.12"/>
+              <rect x="46" y="96" width="8" height="24" rx="3" fill="#f3f3f3" stroke="#5a5a5a" stroke-width="1.2"/>
+              <rect x="57" y="96" width="8" height="24" rx="3" fill="#f3f3f3" stroke="#5a5a5a" stroke-width="1.2"/>
+              <ellipse cx="48" cy="121" rx="6" ry="3.5" fill="#ffffff" stroke="#5a5a5a" stroke-width="1.2"/>
+              <ellipse cx="62" cy="121" rx="6" ry="3.5" fill="#ffffff" stroke="#5a5a5a" stroke-width="1.2"/>
+              <path d="M40 64C40 59 45 56 55 56C65 56 70 59 70 64L73 98H38L40 64Z" fill="#ffffff" stroke="#5a5a5a" stroke-width="1.3"/>
+              <path d="M50 57L55 72L60 57" fill="#e9eef2" stroke="#5a5a5a" stroke-width="1.1"/>
+              <path d="M51 60L55 62L59 60L59 64L55 62L51 64Z" fill="#264818"/>
+              <circle cx="38" cy="76" r="10" fill="#f4b6c2" stroke="#9e5a68" stroke-width="1"/>
+              <circle cx="34" cy="72" r="4.5" fill="#ffd6de"/>
+              <circle cx="42" cy="73" r="4.5" fill="#e894a6"/>
+              <circle cx="38" cy="80" r="4.5" fill="#ffd6de"/>
+              <path d="M35 84L31 93L41 87Z" fill="#7aa657"/>
+              <circle cx="55" cy="37" r="20" fill="#ffe6d5" stroke="#6b4c3b" stroke-width="1.3"/>
+              <path d="M35 35C34 20 45 13 57 14C69 15 76 23 75 36C72 28 66 25 58 26C50 27 42 26 35 35Z" fill="#5c3824"/>
+              <circle cx="48" cy="39" r="2.2" fill="#3a2316"/>
+              <circle cx="62" cy="39" r="2.2" fill="#3a2316"/>
+              <ellipse cx="44" cy="43" rx="3" ry="1.6" fill="#f7a8b8" fill-opacity="0.7"/>
+              <ellipse cx="66" cy="43" rx="3" ry="1.6" fill="#f7a8b8" fill-opacity="0.7"/>
+              <path d="M52 45C54 47 57 47 59 45" stroke="#8a4b3e" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <p class="reveal-text from-left font-script text-[2.2rem] sm:text-4xl text-[#264818] mt-1" style="--stagger: 230ms;" data-bind="groomNameScript">Ngọc Sơn</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="reveal-text from-right" style="--stagger: 120ms;">
+            <p class="font-serif uppercase text-[12px] sm:text-[13px] tracking-[0.04em] text-[#264818] font-semibold mb-1">NHÀ GÁI:</p>
+            <p class="font-serif uppercase text-[12px] sm:text-[13px] text-[#264818] leading-snug">
+              ÔNG: <span data-bind="brideFather">PHẠM TRƯỜNG ĐIỆN</span>
+            </p>
+            <p class="font-serif uppercase text-[12px] sm:text-[13px] text-[#264818] leading-snug mb-3">
+              BÀ: <span data-bind="brideMother">NGUYỄN THỊ LIÊN</span>
+            </p>
+          </div>
+
+          <div class="reveal-image from-right" style="--stagger: 190ms;">
+            <svg viewBox="0 0 110 135" class="chibi-gentle-motion w-24 h-28 my-1" style="animation-delay: 0.7s;" fill="none" aria-label="Chibi Cô Dâu">
+              <ellipse cx="55" cy="126" rx="24" ry="4.5" fill="#264818" fill-opacity="0.12"/>
+              <path d="M32 38C25 54 27 78 36 86C44 92 66 92 74 86C83 78 85 54 78 38Z" fill="#6b4432"/>
+              <path d="M43 62L30 114C44 120 66 120 80 114L67 62H43Z" fill="#ffffff" stroke="#8a7a7a" stroke-width="1.2"/>
+              <path d="M36 96C48 101 62 101 74 96" stroke="#e5c8d0" stroke-width="1.2"/>
+              <ellipse cx="48" cy="120" rx="4.5" ry="3" fill="#f7c6d0"/>
+              <ellipse cx="62" cy="120" rx="4.5" ry="3" fill="#f7c6d0"/>
+              <circle cx="52" cy="76" r="10" fill="#f4b6c2" stroke="#9e5a68" stroke-width="1"/>
+              <circle cx="48" cy="73" r="4.2" fill="#ffd6de"/>
+              <circle cx="56" cy="74" r="4.2" fill="#e894a6"/>
+              <circle cx="52" cy="80" r="4.2" fill="#ffd6de"/>
+              <circle cx="55" cy="38" r="19" fill="#ffe6d5" stroke="#6b4c3b" stroke-width="1.3"/>
+              <path d="M36 36C36 21 46 15 55 15C64 15 74 21 74 36C69 27 61 25 55 28C49 25 41 27 36 36Z" fill="#6b4432"/>
+              <circle cx="67" cy="22" r="4.5" fill="#f4a4b8"/>
+              <circle cx="43" cy="22" r="4" fill="#f4a4b8"/>
+              <circle cx="48" cy="40" r="2.2" fill="#3a2316"/>
+              <circle cx="62" cy="40" r="2.2" fill="#3a2316"/>
+              <ellipse cx="43" cy="44" rx="3" ry="1.6" fill="#f7a8b8" fill-opacity="0.75"/>
+              <ellipse cx="67" cy="44" rx="3" ry="1.6" fill="#f7a8b8" fill-opacity="0.75"/>
+              <path d="M52 46C54 48 56 48 58 46" stroke="#9e4d56" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <p class="reveal-text from-right font-script text-[2.2rem] sm:text-4xl text-[#264818] mt-1" style="--stagger: 260ms;" data-bind="brideNameScript">Kim Chi</p>
+        </div>
+      </div>
+
+      <!-- Khối 2 ảnh cưới đặt trên nền xanh rêu đậm (#264818) -->
+      <div class="bg-[#264818] p-3.5 sm:p-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div id="duo-slot-left" class="reveal-image from-left aspect-[3/4.2] bg-white p-0.5 overflow-hidden" style="--stagger: 80ms;"></div>
+          <div id="duo-slot-right" class="reveal-image from-right aspect-[3/4.2] bg-white p-0.5 overflow-hidden" style="--stagger: 190ms;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 3 & 4: LỜI MỜI, 3 ẢNH SO LE & CÁC THẺ NGÀY GIỜ -->
+    <section class="px-4 pt-6 pb-4 text-center">
+      <div>
+        <div class="w-40 h-[1.5px] bg-[#264818] mx-auto mb-5"></div>
+        <h2 class="reveal-text font-script text-[2.5rem] sm:text-5xl text-[#264818] leading-tight mb-2" style="--stagger: 70ms;">
+          Trân trọng kính mời!
+        </h2>
+        <p class="reveal-text font-serif text-lg sm:text-xl text-[#264818] mb-7" style="--stagger: 150ms;" data-bind="invitationLine">
+          Tham dự lễ cưới của Ngọc Sơn &amp; Kim Chi
+        </p>
+      </div>
+
+      <!-- Bố cục 3 ảnh cưới: 2 ảnh nhỏ hai bên, 1 ảnh lớn ở giữa -->
+      <div class="grid grid-cols-12 items-center gap-2 sm:gap-2.5 mb-8">
+        <div id="trio-slot-left" class="reveal-image from-left col-span-3 border-[2.5px] border-[#264818] shadow-md aspect-[3/4.3] overflow-hidden bg-white" style="--stagger: 70ms;"></div>
+        <div id="trio-slot-center" class="reveal-image col-span-6 border-[3px] border-[#264818] shadow-lg aspect-[3/4.4] overflow-hidden bg-white" style="--stagger: 170ms;"></div>
+        <div id="trio-slot-right" class="reveal-image from-right col-span-3 border-[2.5px] border-[#264818] shadow-md aspect-[3/4.3] overflow-hidden bg-white" style="--stagger: 260ms;"></div>
+      </div>
+
+      <!-- Danh sách thẻ ngày giờ khung bo góc xanh rêu render từ cấu hình -->
+      <div id="schedule-cards-container" class="space-y-6"></div>
+
+      <!-- Cặp chibi cô dâu chú rể đứng cạnh nhau -->
+      <div class="reveal-image flex justify-center my-5" style="--stagger: 120ms;">
+        <svg viewBox="0 0 180 140" class="chibi-gentle-motion w-36 h-28" fill="none" aria-label="Cặp đôi Chibi">
+          <ellipse cx="90" cy="130" rx="48" ry="5" fill="#264818" fill-opacity="0.12"/>
+          <g transform="translate(32, 8)">
+            <rect x="22" y="92" width="7" height="22" rx="2" fill="#232323"/>
+            <rect x="33" y="92" width="7" height="22" rx="2" fill="#232323"/>
+            <path d="M18 60C18 55 23 53 31 53C39 53 44 55 44 60L46 93H16L18 60Z" fill="#262626"/>
+            <path d="M26 54L31 70L36 54" fill="#ffffff"/>
+            <path d="M28 57L31 59L34 57V60L31 59L28 60Z" fill="#111111"/>
+            <circle cx="31" cy="34" r="18" fill="#ffe6d5" stroke="#5c3f2e" stroke-width="1.2"/>
+            <path d="M13 32C13 18 22 12 32 13C42 14 49 21 48 33C45 25 39 23 31 24C23 25 18 24 13 32Z" fill="#2d2019"/>
+            <circle cx="25" cy="36" r="5" stroke="#222" stroke-width="1.4" fill="#ffffff" fill-opacity="0.25"/>
+            <circle cx="37" cy="36" r="5" stroke="#222" stroke-width="1.4" fill="#ffffff" fill-opacity="0.25"/>
+            <line x1="30" y1="36" x2="32" y2="36" stroke="#222" stroke-width="1.4"/>
+            <circle cx="25" cy="36" r="1.7" fill="#222"/>
+            <circle cx="37" cy="36" r="1.7" fill="#222"/>
+            <path d="M29 43C31 45 33 45 35 43" stroke="#8a4b3e" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(88, 10)">
+            <path d="M18 58L6 112C20 117 42 117 56 112L44 58H18Z" fill="#ffffff" stroke="#7d7272" stroke-width="1.2"/>
+            <circle cx="25" cy="73" r="8.5" fill="#f3e9df" stroke="#8c7b6b" stroke-width="1"/>
+            <circle cx="22" cy="70" r="3.5" fill="#ffffff"/>
+            <circle cx="28" cy="71" r="3.5" fill="#e6d6c5"/>
+            <circle cx="31" cy="35" r="17.5" fill="#ffe6d5" stroke="#5c3f2e" stroke-width="1.2"/>
+            <path d="M14 33C14 19 23 14 31 14C39 14 48 19 48 33C43 24 36 23 31 26C26 23 19 24 14 33Z" fill="#5e3c2c"/>
+            <circle cx="42" cy="21" r="4" fill="#ffffff" stroke="#a6b89a" stroke-width="1"/>
+            <circle cx="25" cy="37" r="1.9" fill="#3a2316"/>
+            <circle cx="37" cy="37" r="1.9" fill="#3a2316"/>
+            <path d="M29 43C31 45 33 45 35 43" stroke="#9e4d56" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- PHẦN 5: LỊCH THÁNG CÓ VÒNG TRÁI TIM ĐỎ & 4 Ô ĐẾM NGƯỢC XANH RÊU -->
+    <section class="px-3.5 pt-2 pb-10">
+      <div class="reveal-text flex items-baseline justify-between px-2 mb-2" style="--stagger: 70ms;">
+        <span id="cal-month-title" class="font-script text-4xl sm:text-[2.75rem] text-[#264818]">Tháng 1</span>
+        <span id="cal-year-title" class="font-sans text-4xl sm:text-5xl font-normal tracking-tight text-[#264818]">2027</span>
+      </div>
+
+      <div class="reveal-image border-[1.5px] border-[#264818] bg-white/85 px-2 py-3.5 shadow-xs" style="--stagger: 140ms;">
+        <div class="grid grid-cols-7 text-center text-[11px] sm:text-xs font-semibold text-[#1a1a1a] mb-3">
+          <span>MON</span>
+          <span>TUE</span>
+          <span>WED</span>
+          <span>THUR</span>
+          <span>FRI</span>
+          <span>SAT</span>
+          <span>SUN</span>
+        </div>
+
+        <div id="calendar-days-grid" class="grid grid-cols-7 gap-y-3 text-center text-xs sm:text-sm font-medium text-[#1a1a1a]"></div>
+      </div>
+
+      <!-- Countdown theo thời gian thực -->
+      <div class="mt-9 text-center">
+        <h2 class="reveal-text font-script text-[2.6rem] sm:text-5xl text-[#264818] mb-5" style="--stagger: 80ms;">Countdown</h2>
+
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5 max-w-[390px] mx-auto">
+          <div class="reveal-text shimmer-sweep bg-[#264818] text-white rounded-[18px] py-4 px-1.5 shadow-md" style="--stagger: 60ms;">
+            <span id="countdown-days" class="block text-3xl sm:text-[2.15rem] font-light leading-none">00</span>
+            <span class="block font-serif font-bold text-xs sm:text-sm mt-2">Ngày</span>
+          </div>
+          <div class="reveal-text shimmer-sweep bg-[#264818] text-white rounded-[18px] py-4 px-1.5 shadow-md" style="--stagger: 130ms;">
+            <span id="countdown-hours" class="block text-3xl sm:text-[2.15rem] font-light leading-none">00</span>
+            <span class="block font-serif font-bold text-xs sm:text-sm mt-2">Giờ</span>
+          </div>
+          <div class="reveal-text shimmer-sweep bg-[#264818] text-white rounded-[18px] py-4 px-1.5 shadow-md" style="--stagger: 200ms;">
+            <span id="countdown-minutes" class="block text-3xl sm:text-[2.15rem] font-light leading-none">00</span>
+            <span class="block font-serif font-bold text-xs sm:text-sm mt-2">Phút</span>
+          </div>
+          <div class="reveal-text shimmer-sweep bg-[#264818] text-white rounded-[18px] py-4 px-1.5 shadow-md" style="--stagger: 270ms;">
+            <span id="countdown-seconds" class="block text-3xl sm:text-[2.15rem] font-light leading-none">00</span>
+            <span class="block font-serif font-bold text-xs sm:text-sm mt-2">Giây</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 6: ĐỊA ĐIỂM TỔ CHỨC BO VÒM TRÒN XANH RÊU PHÍA TRÊN -->
+    <section class="px-3">
+      <div class="reveal-image arch-top-moss bg-[#264818] text-white pt-10 pb-10 px-5 sm:px-7 text-center shadow-lg" style="--stagger: 60ms;">
+        <div class="reveal-image w-16 h-14 mx-auto mb-2 flex items-center justify-center" style="--stagger: 120ms;">
+          <svg viewBox="0 0 80 70" class="w-16 h-14" fill="none" aria-hidden="true">
+            <polygon points="8,36 28,28 52,36 72,28 72,56 52,64 28,56 8,64" fill="#d9ead3" stroke="#93c47d" stroke-width="1.5"/>
+            <polygon points="28,28 52,36 52,64 28,56" fill="#b6d7a8"/>
+            <path d="M12,48 Q35,40 68,46" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M40 8C32.5 8 27 13.6 27 20.8C27 30.2 40 43 40 43C40 43 53 30.2 53 20.8C53 13.6 47.5 8 40 8Z" fill="#e0433e" stroke="#ffffff" stroke-width="1.8"/>
+            <circle cx="40" cy="20.5" r="4.8" fill="#ffffff"/>
+          </svg>
+        </div>
+
+        <h2 class="reveal-text font-script text-[2.6rem] sm:text-5xl text-white mb-7" style="--stagger: 160ms;">
+          Địa điểm tổ chức
+        </h2>
+
+        <!-- Tư gia Nhà Gái -->
+        <div class="mb-9">
+          <div class="reveal-text from-left" style="--stagger: 190ms;">
+            <h3 class="uppercase tracking-[0.06em] text-sm sm:text-base font-medium text-white mb-1">
+              TƯ GIA NHÀ GÁI
+            </h3>
+            <p id="bride-address-text" class="text-xs text-white/85 mb-3 px-2"></p>
+          </div>
+
+          <div class="reveal-image from-left relative rounded-sm overflow-hidden border border-white/25 shadow-md aspect-[16/10] bg-[#2a3f26] mb-4" style="--stagger: 230ms;">
+            <svg viewBox="0 0 400 240" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-label="Bản đồ Tư gia Nhà Gái">
+              <rect width="400" height="240" fill="#2f472b"/>
+              <polygon points="0,0 160,0 130,110 0,95" fill="#3a5735"/>
+              <polygon points="160,0 400,0 400,130 130,110" fill="#273c24"/>
+              <polygon points="0,95 130,110 110,240 0,240" fill="#334d2e"/>
+              <polygon points="130,110 400,130 400,240 110,240" fill="#3e5938"/>
+              <g fill="#a69b8d" opacity="0.75">
+                <rect x="65" y="45" width="12" height="8" rx="1"/>
+                <rect x="82" y="52" width="14" height="9" rx="1"/>
+                <rect x="104" y="42" width="11" height="8" rx="1"/>
+                <rect x="145" y="75" width="15" height="9" rx="1"/>
+                <rect x="168" y="84" width="12" height="8" rx="1"/>
+                <rect x="210" y="95" width="14" height="10" rx="1"/>
+                <rect x="235" y="108" width="13" height="8" rx="1"/>
+                <rect x="180" y="135" width="16" height="9" rx="1"/>
+              </g>
+              <path d="M145 0 L115 240" stroke="#e8c96b" stroke-width="4.5"/>
+              <path d="M0 115 Q190 128 400 102" stroke="#d9d9d9" stroke-width="3"/>
+              <text x="58" y="88" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif" stroke="#1b2b18" stroke-width="2.5" paint-order="stroke">PHÚ HIỀN</text>
+              <text x="90" y="128" fill="#ffffff" font-size="12" font-weight="600" font-family="sans-serif" stroke="#1b2b18" stroke-width="2.5" paint-order="stroke">Chợ Vài</text>
+              <text x="278" y="114" fill="#ffffff" font-size="12" font-weight="600" font-family="sans-serif" stroke="#1b2b18" stroke-width="2.5" paint-order="stroke">Trường THPT</text>
+              <path d="M200 78C191 78 184 85 184 94C184 106 200 122 200 122C200 122 216 106 216 94C216 85 209 78 200 78Z" fill="#ea4335" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="200" cy="94" r="5.5" fill="#8c1d18"/>
+              <text x="172" y="216" fill="#ffffff" font-size="14" font-weight="700" font-family="sans-serif" opacity="0.9">Google</text>
+            </svg>
+          </div>
+
+          <a
+            id="map-link-bride"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reveal-text soft-press shimmer-sweep inline-block px-7 py-2.5 rounded-full bg-white hover:bg-[#f4f7f1] text-[#264818] text-xs sm:text-sm font-semibold uppercase tracking-wide shadow"
+            style="--stagger: 270ms;"
+          >
+            XEM CHỈ ĐƯỜNG
+          </a>
+        </div>
+
+        <!-- Tư gia Nhà Trai -->
+        <div>
+          <div class="reveal-text from-right" style="--stagger: 190ms;">
+            <h3 class="uppercase tracking-[0.06em] text-sm sm:text-base font-medium text-white mb-1">
+              TƯ GIA NHÀ TRAI
+            </h3>
+            <p id="groom-address-text" class="text-xs text-white/85 mb-3 px-2"></p>
+          </div>
+
+          <div class="reveal-image from-right relative rounded-sm overflow-hidden border border-white/25 shadow-md aspect-[16/10] bg-[#2a3f26] mb-4" style="--stagger: 230ms;">
+            <svg viewBox="0 0 400 240" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-label="Bản đồ Tư gia Nhà Trai">
+              <rect width="400" height="240" fill="#2c4428"/>
+              <polygon points="0,0 130,0 95,240 0,240" fill="#3a5634"/>
+              <polygon points="130,0 400,0 400,240 95,240" fill="#263b22"/>
+              <polygon points="180,60 360,80 340,210 165,195" fill="#365131"/>
+              <path d="M88 0 C85 95 65 165 55 240" stroke="#f0cf65" stroke-width="4"/>
+              <path d="M122 0 L195 240" stroke="#f0cf65" stroke-width="5"/>
+              <path d="M165 118 L340 85" stroke="#cfd8dc" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <rect x="42" y="114" width="44" height="16" rx="3" fill="#2b6cb0" stroke="#ffffff" stroke-width="1"/>
+              <text x="64" y="125" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" font-family="sans-serif">QL21A</text>
+              <text x="128" y="25" fill="#ffffff" font-size="11" font-weight="600" font-family="sans-serif" stroke="#1b2b18" stroke-width="2.5" paint-order="stroke">Petrolimex Số 115</text>
+              <text x="148" y="138" fill="#ffffff" font-size="12" font-weight="700" font-family="sans-serif" transform="rotate(72 148 138)" stroke="#1b2b18" stroke-width="2.5" paint-order="stroke">Hồ Chí Minh</text>
+              <path d="M272 82C263 82 256 89 256 98C256 110 272 126 272 126C272 126 288 110 288 98C288 89 281 82 272 82Z" fill="#ea4335" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="272" cy="98" r="5.5" fill="#8c1d18"/>
+              <text x="172" y="216" fill="#ffffff" font-size="14" font-weight="700" font-family="sans-serif" opacity="0.9">Google</text>
+            </svg>
+          </div>
+
+          <a
+            id="map-link-groom"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reveal-text soft-press shimmer-sweep inline-block px-7 py-2.5 rounded-full bg-white hover:bg-[#f4f7f1] text-[#264818] text-xs sm:text-sm font-semibold uppercase tracking-wide shadow"
+            style="--stagger: 270ms;"
+          >
+            XEM CHỈ ĐƯỜNG
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 7: ALBUM HÌNH CƯỚI SLIDER ẢNH LỚN + NÚT '<' '>' + VUỐT/KÉO NGANG + THUMBNAILS + LIGHTBOX -->
+    <section class="px-3.5 pt-9 pb-6">
+      <div class="reveal-text flex items-center justify-center gap-2.5 mb-5" style="--stagger: 70ms;">
+        <span class="heart-ring-motion text-sm sm:text-base">❤️❤️</span>
+        <h2 class="font-sans uppercase tracking-[0.04em] text-lg sm:text-xl font-medium text-[#264818]">
+          ALBUM HÌNH CƯỚI
+        </h2>
+        <span class="heart-ring-motion text-sm sm:text-base" style="animation-delay: 0.5s;">❤️❤️</span>
+      </div>
+
+      <div
+        id="album-slider-viewport"
+        class="reveal-image relative w-full aspect-[3/3.9] overflow-hidden bg-white border border-[#264818]/25 shadow-md select-none touch-pan-y cursor-grab active:cursor-grabbing"
+        style="--stagger: 130ms;"
+      >
+        <div id="album-slider-track" class="flex h-full transition-transform duration-500 ease-out"></div>
+
+        <button
+          type="button"
+          onclick="event.stopPropagation(); prevAlbumSlide();"
+          aria-label="Ảnh trước"
+          class="soft-press absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/88 hover:bg-white text-[#264818] shadow flex items-center justify-center border border-[#264818]/20"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onclick="event.stopPropagation(); nextAlbumSlide();"
+          aria-label="Ảnh tiếp theo"
+          class="soft-press absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/88 hover:bg-white text-[#264818] shadow flex items-center justify-center border border-[#264818]/20"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <div id="album-slide-counter" class="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-0.5 rounded-full bg-[#264818]/80 text-white text-[11px] font-medium">
+          1 / 6
+        </div>
+
+        <button
+          type="button"
+          onclick="event.stopPropagation(); openAlbumFullscreen(currentAlbumIdx);"
+          aria-label="Phóng to ảnh hiện tại"
+          class="soft-press absolute bottom-2.5 right-2.5 z-20 px-2.5 py-0.5 rounded-full bg-white/88 hover:bg-white text-[#264818] text-[11px] font-semibold shadow flex items-center gap-1"
+        >
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+          </svg>
+          <span>Phóng to</span>
+        </button>
+      </div>
+
+      <div id="album-thumbnails-bar" class="reveal-image no-scrollbar flex items-center gap-2 overflow-x-auto pt-2.5 pb-1" style="--stagger: 190ms;"></div>
+    </section>
+
+    <!-- PHẦN 8: PHẦN KẾT 'Thank you!' & 'Rất hân hạnh được đón tiếp!' PHỦ SƯƠNG TRẮNG & 3 NÚT PILL -->
+    <footer class="relative w-full min-h-[600px] sm:min-h-[650px] flex flex-col justify-between overflow-hidden bg-[#e5ece0]">
+      <div class="reveal-image absolute inset-0 w-full h-full" style="--stagger: 80ms;">
+        <svg viewBox="0 0 480 660" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="480" height="660" fill="#dbe5d4"/>
+          <ellipse cx="240" cy="520" rx="220" ry="70" fill="#9fb58e" opacity="0.5"/>
+          <circle cx="80" cy="260" r="120" fill="#6b8f52" opacity="0.35"/>
+          <circle cx="400" cy="240" r="130" fill="#5a7d43" opacity="0.35"/>
+          <g transform="translate(125, 195)">
+            <path d="M55 120L35 320H85L105 120Z" fill="#2c332a"/>
+            <circle cx="72" cy="78" r="36" fill="#fae6d9"/>
+            <path d="M36 74C36 42 54 34 72 34C92 34 108 48 108 74C100 56 86 52 72 54C56 56 44 54 36 74Z" fill="#2b211a"/>
+            <path d="M92 140L48 335C92 350 142 348 178 325L128 140Z" fill="#ffffff" stroke="#d0d7ca" stroke-width="1.4"/>
+            <circle cx="110" cy="84" r="35" fill="#fce8dc"/>
+            <path d="M75 80C75 48 92 40 110 40C128 40 145 48 145 80C136 60 122 56 110 62C98 56 84 60 75 80Z" fill="#3a281e"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="mist-fade-top absolute inset-0 pointer-events-none"></div>
+
+      <div class="relative z-10 pt-8 px-4 text-center">
+        <h2 class="reveal-text font-script text-[3rem] sm:text-[3.4rem] text-[#264818] leading-none mb-1" style="--stagger: 90ms;">
+          Thank you!
+        </h2>
+        <p class="reveal-text font-serif text-lg sm:text-xl text-[#264818] mb-5" style="--stagger: 160ms;">
+          Rất hân hạnh được đón tiếp!
+        </p>
+
+        <div class="reveal-text mb-3.5" style="--stagger: 210ms;">
+          <button
+            type="button"
+            onclick="openRsvpDialog()"
+            class="soft-press shimmer-sweep w-full max-w-[270px] py-3 px-6 rounded-full bg-[#ebe9e6]/95 hover:bg-white text-[#1b2e12] text-xs sm:text-sm font-semibold uppercase tracking-wide shadow-[0_4px_12px_rgba(0,0,0,0.12)] border border-white"
+          >
+            XÁC NHẬN THAM DỰ
+          </button>
+        </div>
+
+        <div class="reveal-text grid grid-cols-2 gap-2.5 max-w-[430px] mx-auto" style="--stagger: 260ms;">
+          <button
+            type="button"
+            onclick="openGiftDialog('bride')"
+            class="soft-press shimmer-sweep py-3 px-2.5 rounded-full bg-[#264818] hover:bg-[#1c3611] text-white text-[11px] sm:text-xs font-medium uppercase tracking-wide shadow-md"
+          >
+            GỬI MỪNG CƯỚI NHÀ GÁI
+          </button>
+
+          <button
+            type="button"
+            onclick="openGiftDialog('groom')"
+            class="soft-press shimmer-sweep py-3 px-2.5 rounded-full bg-[#264818] hover:bg-[#1c3611] text-white text-[11px] sm:text-xs font-medium uppercase tracking-wide shadow-md"
+          >
+            GỬI MỪNG CƯỚI NHÀ TRAI
+          </button>
+        </div>
+      </div>
+
+      <div class="relative z-10 pb-5 px-4 flex justify-end">
+        <button
+          type="button"
+          onclick="reopenEnvelopeScreen()"
+          class="soft-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/88 hover:bg-white text-[#264818] text-[11px] font-semibold shadow border border-[#264818]/20 backdrop-blur-xs"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <span>Mở lại phong bì</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =====================================================================
+       MODAL XÁC NHẬN THAM DỰ & LỜI CHÚC (KẾT NỐI GOOGLE SHEETS + DỰ PHÒNG)
+  ====================================================================== -->
+  <div id="rsvp-dialog" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+    <div class="paper-cream relative w-full max-w-md rounded-3xl p-6 shadow-2xl border-2 border-[#264818]/35 max-h-[90vh] overflow-y-auto">
+      <button
+        type="button"
+        onclick="closeRsvpDialog()"
+        aria-label="Đóng biểu mẫu xác nhận"
+        class="soft-press absolute top-4 right-4 w-9 h-9 rounded-full bg-[#264818]/10 hover:bg-[#264818]/20 text-[#264818] flex items-center justify-center"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div class="text-center mb-4">
+        <p class="font-script text-4xl text-[#264818]">Xác Nhận Tham Dự</p>
+        <p class="text-xs text-[#264818]/80 mt-1">Gửi lời chúc &amp; xác nhận tham dự cùng gia đình</p>
+      </div>
+
+      <form id="rsvp-form-el" onsubmit="submitRsvpForm(event)" class="space-y-3">
+        <div>
+          <label for="input-guest-name" class="block text-xs font-semibold text-[#264818] mb-1">Tên của bạn *</label>
+          <input
+            type="text"
+            id="input-guest-name"
+            required
+            placeholder="Nhập họ tên..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#264818]/30 focus:border-[#264818] outline-none text-sm text-[#264818]"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="select-attendance" class="block text-xs font-semibold text-[#264818] mb-1">Xác nhận tham dự</label>
+            <select
+              id="select-attendance"
+              class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#264818]/30 focus:border-[#264818] outline-none text-xs sm:text-sm text-[#264818]"
+            >
+              <option value="Có tham dự">Có tham dự</option>
+              <option value="Không thể tham dự">Không thể tham dự</option>
+              <option value="Gửi lời chúc">Gửi lời chúc</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="input-party-note" class="block text-xs font-semibold text-[#264818] mb-1">Phía nhà / Số người</label>
+            <input
+              type="text"
+              id="input-party-note"
+              placeholder="VD: Nhà Gái - 2 người"
+              class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#264818]/30 focus:border-[#264818] outline-none text-xs sm:text-sm text-[#264818]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="input-wish-msg" class="block text-xs font-semibold text-[#264818] mb-1">Lời chúc</label>
+          <textarea
+            id="input-wish-msg"
+            rows="3"
+            placeholder="Chúc hai bạn trăm năm hạnh phúc..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#264818]/30 focus:border-[#264818] outline-none text-sm text-[#264818]"
+          ></textarea>
+        </div>
+
+        <button
+          id="btn-submit-rsvp"
+          type="submit"
+          class="soft-press shimmer-sweep w-full py-3 rounded-full bg-[#264818] hover:bg-[#1c3611] text-white font-semibold text-sm uppercase tracking-wider shadow-md"
+        >
+          Gửi Xác Nhận
+        </button>
+      </form>
+
+      <!-- Danh sách xem lại lời chúc & xác nhận -->
+      <div class="mt-5 pt-4 border-t border-[#264818]/20">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#264818]">Danh sách lời chúc &amp; xác nhận</p>
+          <span id="rsvp-sync-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#264818]/12 text-[#264818]">Chế độ dự phòng cục bộ</span>
+        </div>
+        <div id="wish-feed-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL HỘP MỪNG CƯỚI QR & SAO CHÉP SỐ TÀI KHOẢN
+  ====================================================================== -->
+  <div id="gift-dialog" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+    <div class="paper-cream relative w-full max-w-sm rounded-3xl p-6 shadow-2xl border-2 border-[#264818]/35 text-center">
+      <button
+        type="button"
+        onclick="closeGiftDialog()"
+        aria-label="Đóng hộp mừng cưới"
+        class="soft-press absolute top-4 right-4 w-9 h-9 rounded-full bg-[#264818]/10 hover:bg-[#264818]/20 text-[#264818] flex items-center justify-center"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <h3 id="gift-dialog-heading" class="font-serif text-xl font-bold uppercase text-[#264818] mb-3">
+        GỬI MỪNG CƯỚI NHÀ GÁI
+      </h3>
+
+      <div class="w-44 h-44 mx-auto mb-3.5 rounded-2xl bg-white p-2.5 border border-[#264818]/30 shadow-inner flex items-center justify-center">
+        <canvas id="gift-qr-canvas" width="160" height="160" class="w-full h-full"></canvas>
+      </div>
+
+      <div class="bg-white/90 rounded-2xl p-3.5 border border-[#264818]/25 space-y-1 mb-4">
+        <p id="gift-bank-label" class="text-xs font-semibold uppercase text-[#264818]/75">Ngân hàng</p>
+        <p id="gift-owner-label" class="font-bold text-sm text-[#264818]">Chủ tài khoản</p>
+        <p id="gift-stk-label" class="font-mono font-bold text-lg text-[#264818] tracking-wide">0000000000</p>
+      </div>
+
+      <button
+        type="button"
+        onclick="copyAccountStk()"
+        class="soft-press shimmer-sweep w-full py-3 rounded-full bg-[#264818] hover:bg-[#1c3611] text-white font-semibold text-xs sm:text-sm uppercase tracking-wider shadow"
+      >
+        Sao chép số tài khoản
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL LIGHTBOX XEM ẢNH ALBUM PHÓNG TO TOÀN MÀN HÌNH
+  ====================================================================== -->
+  <div id="fullscreen-photo-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/92 backdrop-blur-md p-4 select-none">
+    <button
+      type="button"
+      onclick="closeAlbumFullscreen()"
+      aria-label="Đóng ảnh phóng to"
+      class="soft-press absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <div id="fullscreen-counter" class="absolute top-5 left-5 z-20 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold">
+      1 / 6
+    </div>
+
+    <button
+      type="button"
+      onclick="prevAlbumSlide(); syncFullscreenPhoto();"
+      aria-label="Ảnh trước"
+      class="soft-press absolute left-3 sm:left-6 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+
+    <div class="max-w-xl w-full flex flex-col items-center justify-center">
+      <div id="fullscreen-artwork-box" class="w-full max-h-[72vh] aspect-[3/3.9] rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-white"></div>
+      <p id="fullscreen-caption-text" class="font-serif italic text-white text-sm sm:text-base mt-3 text-center"></p>
+    </div>
+
+    <button
+      type="button"
+      onclick="nextAlbumSlide(); syncFullscreenPhoto();"
+      aria-label="Ảnh tiếp theo"
+      class="soft-press absolute right-3 sm:right-6 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: WEDDING_CONFIG TẬP TRUNG & TOÀN BỘ TƯƠNG TÁC
+  ===================================================================== -->
+  <script>
+    /* =====================================================================
+       WEDDING_CONFIG — ĐẶT TOÀN BỘ CẤU HÌNH THIỆP CƯỚI TẠI ĐÂY
+    ===================================================================== */
+    const WEDDING_CONFIG = {
+      defaultGuestName: "Bạn Cường + người thương",
+
+      // Tên cặp đôi & lời mời
+      groomNameUpper: "NGỌC SƠN",
+      brideNameUpper: "KIM CHI",
+      groomNameScript: "Ngọc Sơn",
+      brideNameScript: "Kim Chi",
+      coupleScript: "Ngọc Sơn & Kim Chi",
+      heroQuoteHtml: "“Hôn nhân là chuyện cả đời,<br />Yêu người vừa ý, cưới người mình thương...”",
+      invitationLine: "Tham dự lễ cưới của Ngọc Sơn & Kim Chi",
+
+      // Thông tin gia đình hai bên
+      groomFather: "TRẦN VĂN TUYẾN",
+      groomMother: "NGUYỄN THỊ BIÊN",
+      brideFather: "PHẠM TRƯỜNG ĐIỆN",
+      brideMother: "NGUYỄN THỊ LIÊN",
+
+      // Thời gian lễ cưới & lịch tháng
+      weddingTargetISO: "2027-01-17T17:00:00+07:00",
+      calendarYear: 2027,
+      calendarMonthIndex: 0, // 0 = Tháng 1
+      highlightedDays: [16, 17],
+
+      // Các thẻ ngày giờ khung bo góc xanh rêu
+      scheduleEvents: [
+        {
+          title: "TIỆC CƯỚI NHÀ GÁI",
+          time: "17 giờ 00",
+          weekday: "Thứ Bảy",
+          month: "Tháng 01",
+          day: "16",
+          year: "2027",
+          lunar: "(Nhằm ngày 09 Tháng 12 Năm Bính Ngọ)",
+          boxed: true
+        },
+        {
+          title: "TIỆC CƯỚI NHÀ TRAI",
+          time: "17 giờ 00",
+          weekday: "Thứ Bảy",
+          month: "Tháng 01",
+          day: "16",
+          year: "2027",
+          lunar: "(Nhằm ngày 09 Tháng 12 Năm Bính Ngọ)",
+          boxed: true
+        },
+        {
+          title: "LỄ THÀNH HÔN",
+          time: "17 giờ 00",
+          weekday: "Chủ Nhật",
+          month: "Tháng 01",
+          day: "17",
+          year: "2027",
+          lunar: "(Nhằm ngày 10 Tháng 12 Năm Bính Ngọ)",
+          boxed: false
+        }
+      ],
+
+      // Địa chỉ & link bản đồ hai nhà
+      brideAddress: "Thôn Hạ, Xã Yên Phú, Huyện Yên Mỹ, Tỉnh Hưng Yên",
+      groomAddress: "Xã Vân Từ, Huyện Phú Xuyên, TP. Hà Nội",
+      brideMapUrl: "https://www.google.com/maps/search/?api=1&query=Yen+My+Hung+Yen",
+      groomMapUrl: "https://www.google.com/maps/search/?api=1&query=Phu+Xuyen+Ha+Noi",
+
+      // Dán URL Web App của Google Apps Script vào đây (VD: "https://script.google.com/macros/s/.../exec")
+      GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwLTrcD2UKximl6uSTzKRfotgA2X-A3GF0mTzNfOm9qlcyWf0RHSC9eFZTCmiWqeJY/exec",
+      localStorageKey: "wedding_rsvp_wishes_v1",
+
+      // Cấu hình hạt sáng & cánh hoa li ti bay nhẹ nhàng trên nền trang
+      ambientMotels: {
+        enabled: true,
+        count: 14
+      },
+
+      // Thông tin ngân hàng mừng cưới
+      giftAccounts: {
+        bride: {
+          title: "GỬI MỪNG CƯỚI NHÀ GÁI",
+          bankName: "Vietcombank - CN Hưng Yên",
+          accountName: "PHAM KIM CHI",
+          accountNumber: "1029384756"
+        },
+        groom: {
+          title: "GỬI MỪNG CƯỚI NHÀ TRAI",
+          bankName: "Techcombank - CN Hà Nội",
+          accountName: "TRAN NGOC SON",
+          accountNumber: "1903686868"
+        }
+      },
+
+      // Danh sách ảnh album slider
+      albumPhotos: [
+        {
+          caption: "Áo dài hỷ sự trắng tinh khôi bên phông rèm xanh rêu",
+          theme: "ao-dai-trang"
+        },
+        {
+          caption: "Khoảnh khắc chung đôi rạng rỡ ngày vu quy",
+          theme: "chung-doi"
+        },
+        {
+          caption: "Chú rể lịch lãm sánh bước cùng cô dâu dịu dàng",
+          theme: "sanh-buoc"
+        },
+        {
+          caption: "Nụ cười hạnh phúc & bó hoa cưới thanh khiết",
+          theme: "hoa-cuoi"
+        },
+        {
+          caption: "Lời hẹn ước trăm năm dưới sắc xanh bình yên",
+          theme: "loi-hen-uoc"
+        },
+        {
+          caption: "Trọn vẹn yêu thương — Ngọc Sơn & Kim Chi",
+          theme: "tron-ven"
+        }
+      ],
+
+      // Lời chúc mẫu khởi tạo khi chưa có dữ liệu lưu trên trình duyệt
+      initialWishes: [
+        {
+          timestamp: "Hôm nay",
+          name: "Minh Anh",
+          attending: "Có tham dự",
+          note: "Nhà Gái - 2 người",
+          wish: "Chúc Kim Chi và Ngọc Sơn trăm năm hạnh phúc, viên mãn!"
+        }
+      ]
+    };
+
+    /* =====================================================================
+       1. TẠO NGHỆ THUẬT SVG NỘI BỘ CHO ẢNH ĐÔI, 3 ẢNH & ALBUM SLIDER
+    ===================================================================== */
+    function createSceneSvg(theme, labelText) {
+      const palettes = {
+        "ao-dai-trang": { bg1: "#29491a", bg2: "#4d7138", badge: "NHÀ CÓ HỶ" },
+        "chung-doi": { bg1: "#eef3ea", bg2: "#d3e0c8", badge: "SAVE THE DATE" },
+        "sanh-buoc": { bg1: "#f5f4ee", bg2: "#dce6d3", badge: "FOREVER" },
+        "hoa-cuoi": { bg1: "#315321", bg2: "#5d8244", badge: "LOVE STORY" },
+        "loi-hen-uoc": { bg1: "#e9efe4", bg2: "#c7d7bc", badge: "16 & 17 . 01 . 2027" },
+        "tron-ven": { bg1: "#264818", bg2: "#476933", badge: "HAPPILY EVER AFTER" }
+      };
+      const p = palettes[theme] || palettes["chung-doi"];
+      const isDark = p.bg1.startsWith("#2") || p.bg1.startsWith("#3");
+      const textColor = isDark ? "#ffffff" : "#264818";
+
+      return `
+        <svg viewBox="0 0 360 468" class="w-full h-full object-cover block" preserveAspectRatio="xMidYMid slice" aria-label="${escapeHtml(labelText)}">
+          <defs>
+            <linearGradient id="bg_${theme}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${p.bg1}"/>
+              <stop offset="100%" stop-color="${p.bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="468" fill="url(#bg_${theme})"/>
+          <circle cx="180" cy="185" r="120" fill="${textColor}" opacity="0.06"/>
+          <path d="M235 90 Q285 60 325 90 L325 360 L235 360 Z" fill="${textColor}" opacity="0.08"/>
+          <circle cx="280" cy="135" r="26" fill="none" stroke="${textColor}" stroke-opacity="0.35" stroke-width="2"/>
+          <text x="280" y="142" text-anchor="middle" fill="${textColor}" fill-opacity="0.65" font-size="22" font-weight="700" font-family="serif">囍</text>
+          <g transform="translate(82, 130)">
+            <path d="M35 105L22 255H64L77 105Z" fill="${isDark ? '#1c2419' : '#264818'}"/>
+            <path d="M43 105L56 165L69 105Z" fill="#ffffff"/>
+            <circle cx="56" cy="68" r="28" fill="#fce4d4" stroke="#6b4c3b" stroke-width="1.3"/>
+            <path d="M28 65C28 40 42 33 56 33C72 33 84 44 84 65C78 51 67 48 56 50C44 52 34 50 28 65Z" fill="#2b211a"/>
+            <circle cx="46" cy="70" r="1.8" fill="#2b211a"/>
+            <circle cx="66" cy="70" r="1.8" fill="#2b211a"/>
+            <path d="M51 80C54 83 58 83 61 80" stroke="#9e5347" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(152, 136)">
+            <path d="M42 102L14 255C48 268 88 266 116 248L82 102Z" fill="#ffffff" stroke="#cfd6c8" stroke-width="1.3"/>
+            <circle cx="62" cy="66" r="27" fill="#fce8dc" stroke="#6b4c3b" stroke-width="1.3"/>
+            <path d="M35 63C35 39 48 32 62 32C76 32 89 39 89 63C82 49 71 46 62 50C53 46 42 49 35 63Z" fill="#3a281e"/>
+            <circle cx="53" cy="68" r="1.8" fill="#3a281e"/>
+            <circle cx="71" cy="68" r="1.8" fill="#3a281e"/>
+            <path d="M57 78C60 81 64 81 67 78" stroke="#b55b65" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="45" cy="148" r="9" fill="#ffffff" stroke="#b5c2ab" stroke-width="1"/>
+            <circle cx="55" cy="153" r="8" fill="#f7faf4" stroke="#b5c2ab" stroke-width="1"/>
+          </g>
+          <rect x="65" y="408" width="230" height="32" rx="16" fill="${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(38,72,24,0.08)'}"/>
+          <text x="180" y="428" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="600" letter-spacing="2" font-family="sans-serif">${escapeHtml(p.badge)}</text>
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+       2. HẠT SÁNG & CÁNH HOA / LÁ LI TI BAY CHẬM RÃI TRÊN NỀN TRANG
+    ===================================================================== */
+    function renderAmbientMotels() {
+      const layer = document.getElementById("ambient-motelayer");
+      if (!layer) return;
+
+      const cfg = WEDDING_CONFIG.ambientMotels || { enabled: true, count: 14 };
+      if (!cfg.enabled) {
+        layer.innerHTML = "";
+        return;
+      }
+
+      const count = Math.max(4, Math.min(24, cfg.count || 14));
+      let html = "";
+
+      for (let i = 0; i < count; i++) {
+        const leftPct = ((i * 7.3 + 5) % 92).toFixed(1);
+        const sizePx = (9 + (i % 4) * 3).toFixed(0);
+        const durationSec = (14 + (i % 5) * 3.2).toFixed(1);
+        const delaySec = -((i * 1.9) % 14).toFixed(1);
+        const driftX = (i % 2 === 0 ? 1 : -1) * (10 + (i % 3) * 6);
+        const opacityVal = (0.34 + (i % 3) * 0.1).toFixed(2);
+        const kind = i % 3;
+
+        let shapeSvg = "";
+        if (kind === 0) {
+          shapeSvg = `<circle cx="12" cy="12" r="5" fill="#d9c38e" fill-opacity="0.75"/><circle cx="12" cy="12" r="9" fill="#f7eed7" fill-opacity="0.35"/>`;
+        } else if (kind === 1) {
+          shapeSvg = `<path d="M12 3C17 7 19 13 15 19C12 22 9 22 7 19C4 13 7 7 12 3Z" fill="#ffffff" stroke="#7d9a68" stroke-width="1.1"/>`;
+        } else {
+          shapeSvg = `<path d="M4 18C7 8 15 5 21 6C20 12 16 19 4 18Z" fill="#5e8742" fill-opacity="0.72"/>`;
+        }
+
+        html += `
+          <span
+            class="ambient-mote"
+            style="--mote-left: ${leftPct}%; --mote-size: ${sizePx}px; --mote-duration: ${durationSec}s; --mote-delay: ${delaySec}s; --drift-x: ${driftX}px; --petal-opacity: ${opacityVal};"
+          >
+            <svg viewBox="0 0 24 24" class="w-full h-full" fill="none">${shapeSvg}</svg>
+          </span>
+        `;
+      }
+
+      layer.innerHTML = html;
+    }
+
+    /* =====================================================================
+       3. ĐỔ CẤU HÌNH VÀO GIAO DIỆN & NẠP DANH SÁCH LỜI CHÚC ĐÃ LƯU
+    ===================================================================== */
+    function loadStoredWishes() {
+      try {
+        const raw = localStorage.getItem(WEDDING_CONFIG.localStorageKey);
+        if (!raw) return [...WEDDING_CONFIG.initialWishes];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...WEDDING_CONFIG.initialWishes];
+      } catch (e) {
+        return [...WEDDING_CONFIG.initialWishes];
+      }
+    }
+
+    function saveStoredWishes(list) {
+      try {
+        localStorage.setItem(WEDDING_CONFIG.localStorageKey, JSON.stringify(list.slice(0, 60)));
+      } catch (e) {
+        // Bỏ qua nếu bộ nhớ cục bộ bị chặn
+      }
+    }
+
+    function applyWeddingConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const guestFromUrl = params.get("guest");
+      const guestEl = document.getElementById("envelope-guest-name");
+      if (guestEl) {
+        guestEl.textContent = guestFromUrl && guestFromUrl.trim()
+          ? guestFromUrl.trim()
+          : WEDDING_CONFIG.defaultGuestName;
+      }
+
+      document.querySelectorAll("[data-bind]").forEach((el) => {
+        const key = el.getAttribute("data-bind");
+        if (key === "heroQuoteHtml") {
+          el.innerHTML = WEDDING_CONFIG.heroQuoteHtml;
+        } else if (Object.prototype.hasOwnProperty.call(WEDDING_CONFIG, key)) {
+          el.textContent = WEDDING_CONFIG[key];
+        }
+      });
+
+      document.getElementById("duo-slot-left").innerHTML = createSceneSvg("chung-doi", "Ảnh đôi trái");
+      document.getElementById("duo-slot-right").innerHTML = createSceneSvg("sanh-buoc", "Ảnh đôi phải");
+
+      document.getElementById("trio-slot-left").innerHTML = createSceneSvg("hoa-cuoi", "Ảnh bên trái");
+      document.getElementById("trio-slot-center").innerHTML = createSceneSvg("ao-dai-trang", "Ảnh chính ở giữa");
+      document.getElementById("trio-slot-right").innerHTML = createSceneSvg("loi-hen-uoc", "Ảnh bên phải");
+
+      const scheduleContainer = document.getElementById("schedule-cards-container");
+      scheduleContainer.innerHTML = WEDDING_CONFIG.scheduleEvents.map((ev, idx) => {
+        const surfaceClass = ev.boxed
+          ? "bg-white/90 rounded-2xl border border-[#264818]/75 shadow-[0_4px_14px_rgba(38,72,24,0.08)] px-4 py-6"
+          : "px-2 pt-2 pb-3";
+        return `
+          <div class="${surfaceClass}">
+            <h3 class="reveal-text font-serif uppercase text-xl sm:text-2xl tracking-[0.04em] text-[#264818] font-normal mb-2" style="--stagger: ${idx * 70}ms; --target-tracking: 0.04em;">
+              ${escapeHtml(ev.title)}
+            </h3>
+            <p class="reveal-text text-sm sm:text-base text-[#264818] mb-1.5" style="--stagger: ${idx * 70 + 60}ms;">${escapeHtml(ev.time)}</p>
+            <p class="reveal-text font-serif text-lg sm:text-xl text-[#264818] mb-2" style="--stagger: ${idx * 70 + 110}ms;">${escapeHtml(ev.weekday)}</p>
+
+            <div class="reveal-image grid grid-cols-3 items-center max-w-[300px] mx-auto my-2" style="--stagger: ${idx * 70 + 160}ms;">
+              <span class="text-sm sm:text-base font-medium text-[#264818]">${escapeHtml(ev.month)}</span>
+              <span class="text-4xl sm:text-[2.75rem] font-bold text-[#264818] border-x-[1.5px] border-[#264818] py-0.5 leading-none">${escapeHtml(ev.day)}</span>
+              <span class="text-sm sm:text-base font-medium text-[#264818]">${escapeHtml(ev.year)}</span>
+            </div>
+
+            <p class="reveal-text italic text-xs sm:text-sm text-[#264818] mt-3" style="--stagger: ${idx * 70 + 210}ms;">
+              ${escapeHtml(ev.lunar)}
+            </p>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("bride-address-text").textContent = WEDDING_CONFIG.brideAddress;
+      document.getElementById("groom-address-text").textContent = WEDDING_CONFIG.groomAddress;
+      document.getElementById("map-link-bride").href = WEDDING_CONFIG.brideMapUrl;
+      document.getElementById("map-link-groom").href = WEDDING_CONFIG.groomMapUrl;
+
+      const badge = document.getElementById("rsvp-sync-badge");
+      if (badge) {
+        if (WEDDING_CONFIG.GOOGLE_SCRIPT_URL && WEDDING_CONFIG.GOOGLE_SCRIPT_URL.trim()) {
+          badge.textContent = "Đã nối Google Sheets";
+          badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#264818] text-white";
+        } else {
+          badge.textContent = "Chế độ dự phòng cục bộ";
+          badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#264818]/12 text-[#264818]";
+        }
+      }
+
+      renderAmbientMotels();
+      renderAlbumSliderAndThumbs();
+
+      const feed = document.getElementById("wish-feed-list");
+      feed.innerHTML = "";
+      loadStoredWishes().forEach((item) => addWishItemToFeed(item, false));
+    }
+
+    /* =====================================================================
+       4. ALBUM HÌNH CƯỚI SLIDER ('<' '>', VUỐT/KÉO NGANG, THUMBNAILS, LIGHTBOX)
+    ===================================================================== */
+    let currentAlbumIdx = 0;
+
+    function renderAlbumSliderAndThumbs() {
+      const track = document.getElementById("album-slider-track");
+      const thumbsBar = document.getElementById("album-thumbnails-bar");
+      const photos = WEDDING_CONFIG.albumPhotos;
+
+      track.innerHTML = photos.map((photo, idx) => `
+        <div
+          onclick="openAlbumFullscreen(${idx})"
+          class="album-slide-card w-full h-full shrink-0 relative cursor-pointer ${idx === currentAlbumIdx ? 'opacity-100 scale-100' : 'opacity-70 scale-[0.98]'}"
+          title="Chạm để phóng to ảnh"
+        >
+          ${createSceneSvg(photo.theme, photo.caption)}
+        </div>
+      `).join("");
+
+      thumbsBar.innerHTML = photos.map((photo, idx) => `
+        <button
+          type="button"
+          onclick="goToAlbumSlide(${idx})"
+          aria-label="Xem ảnh thu nhỏ ${idx + 1}"
+          class="soft-press thumb-btn shrink-0 w-16 h-20 rounded-md overflow-hidden border-2 ${idx === currentAlbumIdx ? 'border-[#264818] scale-105 shadow-sm' : 'border-transparent opacity-65 hover:opacity-100'}"
+        >
+          ${createSceneSvg(photo.theme, photo.caption)}
+        </button>
+      `).join("");
+
+      updateAlbumSliderPosition();
+      bindAlbumSwipeGestures();
+    }
+
+    function updateAlbumSliderPosition() {
+      const track = document.getElementById("album-slider-track");
+      const counter = document.getElementById("album-slide-counter");
+      const total = WEDDING_CONFIG.albumPhotos.length;
+
+      track.style.transform = `translateX(-${currentAlbumIdx * 100}%)`;
+      counter.textContent = `${currentAlbumIdx + 1} / ${total}`;
+
+      const slideCards = document.querySelectorAll("#album-slider-track .album-slide-card");
+      slideCards.forEach((card, i) => {
+        if (i === currentAlbumIdx) {
+          card.classList.remove("opacity-70", "scale-[0.98]");
+          card.classList.add("opacity-100", "scale-100");
+        } else {
+          card.classList.remove("opacity-100", "scale-100");
+          card.classList.add("opacity-70", "scale-[0.98]");
+        }
+      });
+
+      const thumbBtns = document.querySelectorAll("#album-thumbnails-bar .thumb-btn");
+      thumbBtns.forEach((btn, i) => {
+        if (i === currentAlbumIdx) {
+          btn.classList.remove("border-transparent", "opacity-65");
+          btn.classList.add("border-[#264818]", "opacity-100");
+          btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        } else {
+          btn.classList.remove("border-[#264818]", "opacity-100");
+          btn.classList.add("border-transparent", "opacity-65");
+        }
+      });
+    }
+
+    function goToAlbumSlide(index) {
+      const total = WEDDING_CONFIG.albumPhotos.length;
+      if (!total) return;
+      currentAlbumIdx = ((index % total) + total) % total;
+      updateAlbumSliderPosition();
+    }
+
+    function prevAlbumSlide() {
+      goToAlbumSlide(currentAlbumIdx - 1);
+    }
+
+    function nextAlbumSlide() {
+      goToAlbumSlide(currentAlbumIdx + 1);
+    }
+
+    let swipeBound = false;
+    function bindAlbumSwipeGestures() {
+      if (swipeBound) return;
+      swipeBound = true;
+
+      const viewport = document.getElementById("album-slider-viewport");
+      let startX = 0;
+      let currentDeltaX = 0;
+      let isDragging = false;
+      let movedEnough = false;
+
+      function onStart(x) {
+        startX = x;
+        currentDeltaX = 0;
+        isDragging = true;
+        movedEnough = false;
+      }
+
+      function onMove(x) {
+        if (!isDragging) return;
+        currentDeltaX = x - startX;
+        if (Math.abs(currentDeltaX) > 8) {
+          movedEnough = true;
+        }
+      }
+
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        if (movedEnough) {
+          if (currentDeltaX < -42) {
+            nextAlbumSlide();
+          } else if (currentDeltaX > 42) {
+            prevAlbumSlide();
+          }
+          viewport.dataset.justSwiped = "true";
+          setTimeout(() => {
+            viewport.dataset.justSwiped = "false";
+          }, 120);
+        }
+      }
+
+      viewport.addEventListener("touchstart", (e) => onStart(e.touches[0].clientX), { passive: true });
+      viewport.addEventListener("touchmove", (e) => onMove(e.touches[0].clientX), { passive: true });
+      viewport.addEventListener("touchend", onEnd);
+
+      viewport.addEventListener("mousedown", (e) => onStart(e.clientX));
+      window.addEventListener("mousemove", (e) => onMove(e.clientX));
+      window.addEventListener("mouseup", onEnd);
+    }
+
+    function openAlbumFullscreen(index) {
+      const viewport = document.getElementById("album-slider-viewport");
+      if (viewport && viewport.dataset.justSwiped === "true") return;
+
+      goToAlbumSlide(index);
+      syncFullscreenPhoto();
+      const modal = document.getElementById("fullscreen-photo-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAlbumFullscreen() {
+      const modal = document.getElementById("fullscreen-photo-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function syncFullscreenPhoto() {
+      const photos = WEDDING_CONFIG.albumPhotos;
+      const item = photos[currentAlbumIdx];
+      document.getElementById("fullscreen-artwork-box").innerHTML = createSceneSvg(item.theme, item.caption);
+      document.getElementById("fullscreen-caption-text").textContent = item.caption;
+      document.getElementById("fullscreen-counter").textContent = `${currentAlbumIdx + 1} / ${photos.length}`;
+    }
+
+    /* =====================================================================
+       5. MỞ BAO THƯ 3D & NHẠC NỀN WEB AUDIO API PIANO NHẸ NHÀNG
+    ===================================================================== */
+    let audioContext = null;
+    let pianoLoopTimer = null;
+    let isMusicOn = false;
+    let stepIndex = 0;
+
+    const pianoNotes = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 783.99, 880.00, 783.99,
+      523.25, 659.25, 783.99, 987.77,
+      880.00, 783.99, 659.25, 587.33
+    ];
+
+    function playGentlePianoTone(freq) {
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.04, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.4);
+      } catch (e) {
+        // Bỏ qua nếu thiết bị chặn phát âm thanh tự động
+      }
+    }
+
+    function startPianoMusic() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!audioContext) {
+          audioContext = new AudioCtx();
+        }
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+        if (pianoLoopTimer) {
+          clearInterval(pianoLoopTimer);
+        }
+
+        playGentlePianoTone(pianoNotes[stepIndex % pianoNotes.length]);
+        stepIndex++;
+
+        pianoLoopTimer = setInterval(() => {
+          if (isMusicOn && audioContext && audioContext.state === "running") {
+            playGentlePianoTone(pianoNotes[stepIndex % pianoNotes.length]);
+            stepIndex++;
+          }
+        }, 720);
+
+        isMusicOn = true;
+        refreshMusicDiscUI();
+      } catch (err) {
+        isMusicOn = false;
+        refreshMusicDiscUI();
+      }
+    }
+
+    function stopPianoMusic() {
+      isMusicOn = false;
+      if (pianoLoopTimer) {
+        clearInterval(pianoLoopTimer);
+        pianoLoopTimer = null;
+      }
+      if (audioContext && audioContext.state === "running") {
+        audioContext.suspend().catch(() => {});
+      }
+      refreshMusicDiscUI();
+    }
+
+    function toggleMusic() {
+      if (isMusicOn) {
+        stopPianoMusic();
+        showToast("Đã tắt nhạc nền");
+      } else {
+        startPianoMusic();
+        showToast("Đang phát nhạc nền piano nhẹ nhàng");
+      }
+    }
+
+    function refreshMusicDiscUI() {
+      const ring = document.getElementById("music-disc-ring");
+      const n1 = document.getElementById("music-note-1");
+      const n2 = document.getElementById("music-note-2");
+
+      if (isMusicOn) {
+        ring.classList.add("disc-spinning");
+        n1.classList.remove("hidden");
+        n2.classList.remove("hidden");
+      } else {
+        ring.classList.remove("disc-spinning");
+        n1.classList.add("hidden");
+        n2.classList.add("hidden");
+      }
+    }
+
+    /* Reset lại trạng thái ẩn để khi mở bao thư, chữ & ảnh chạy hiệu ứng vào rõ ràng */
+    function prepareMainEntranceSequence() {
+      document.querySelectorAll(".reveal-text, .reveal-image").forEach((el) => {
+        el.classList.remove("is-revealed");
+      });
+    }
+
+    function triggerAboveTheFoldEntrance() {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      document.querySelectorAll(".reveal-text, .reveal-image").forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.96 && rect.bottom > 0) {
+          el.classList.add("is-revealed");
+          if (observerRef) observerRef.unobserve(el);
+        }
+      });
+    }
+
+    let envelopeOpeningLock = false;
+    function openEnvelopeExperience() {
+      if (envelopeOpeningLock) return;
+      envelopeOpeningLock = true;
+
+      const stage = document.getElementById("envelope-stage");
+      const screen = document.getElementById("envelope-screen");
+      const shell = document.getElementById("main-invitation-shell");
+
+      prepareMainEntranceSequence();
+      stage.classList.add("is-opening");
+
+      if (!isMusicOn) {
+        startPianoMusic();
+      }
+
+      setTimeout(() => {
+        screen.classList.add("is-dismissed");
+        shell.classList.remove("is-locked");
+        shell.classList.add("is-unlocked");
+        window.scrollTo({ top: 0, behavior: "instant" });
+
+        requestAnimationFrame(() => {
+          triggerAboveTheFoldEntrance();
+          setTimeout(checkVisibleReveals, 140);
+        });
+
+        envelopeOpeningLock = false;
+      }, 760);
+    }
+
+    function reopenEnvelopeScreen() {
+      const stage = document.getElementById("envelope-stage");
+      const screen = document.getElementById("envelope-screen");
+      const shell = document.getElementById("main-invitation-shell");
+
+      stage.classList.remove("is-opening");
+      screen.classList.remove("is-dismissed");
+      shell.classList.remove("is-unlocked");
+      shell.classList.add("is-locked");
+      screen.scrollTop = 0;
+      envelopeOpeningLock = false;
+    }
+
+    /* =====================================================================
+       6. LỊCH THÁNG CÓ VÒNG TRÁI TIM ĐỎ & ĐẾM NGƯỢC THỜI GIAN THỰC
+    ===================================================================== */
+    function buildCalendar() {
+      const year = WEDDING_CONFIG.calendarYear;
+      const monthIdx = WEDDING_CONFIG.calendarMonthIndex;
+      const monthNames = ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
+
+      document.getElementById("cal-month-title").textContent = monthNames[monthIdx] || "Tháng 1";
+      document.getElementById("cal-year-title").textContent = String(year);
+
+      const firstWeekday = new Date(year, monthIdx, 1).getDay();
+      const mondayOffset = firstWeekday === 0 ? 6 : firstWeekday - 1;
+      const totalDays = new Date(year, monthIdx + 1, 0).getDate();
+      const markedSet = new Set(WEDDING_CONFIG.highlightedDays || [16, 17]);
+
+      const grid = document.getElementById("calendar-days-grid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < mondayOffset; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const cell = document.createElement("div");
+        cell.className = "h-9 flex items-center justify-center relative";
+        const label = String(d).padStart(2, "0");
+
+        if (markedSet.has(d)) {
+          cell.innerHTML = `
+            <span class="relative z-10 font-bold text-[#1a1a1a]">${label}</span>
+            <svg viewBox="0 0 44 40" class="heart-ring-motion w-10 h-9 absolute inset-0 m-auto pointer-events-none" fill="none" aria-hidden="true">
+              <path d="M22 36C22 36 4 24.5 4 12.8C4 6.8 8.8 3 14.2 3C17.8 3 20.6 4.9 22 7.6C23.4 4.9 26.2 3 29.8 3C35.2 3 40 6.8 40 12.8C40 24.5 22 36 22 36Z" stroke="#d62828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          `;
+        } else {
+          cell.textContent = label;
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function runRealtimeCountdown() {
+      const target = new Date(WEDDING_CONFIG.weddingTargetISO);
+      const targetMs = Number.isNaN(target.getTime()) ? Date.now() : target.getTime();
+
+      function tick() {
+        const diff = targetMs - Date.now();
+        const dEl = document.getElementById("countdown-days");
+        const hEl = document.getElementById("countdown-hours");
+        const mEl = document.getElementById("countdown-minutes");
+        const sEl = document.getElementById("countdown-seconds");
+
+        if (diff <= 0) {
+          dEl.textContent = "00";
+          hEl.textContent = "00";
+          mEl.textContent = "00";
+          sEl.textContent = "00";
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        dEl.textContent = String(days).padStart(2, "0");
+        hEl.textContent = String(hours).padStart(2, "0");
+        mEl.textContent = String(minutes).padStart(2, "0");
+        sEl.textContent = String(seconds).padStart(2, "0");
+      }
+
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* =====================================================================
+       7. XÁC NHẬN THAM DỰ (GOOGLE SHEETS + LƯU DỰ PHÒNG) & HỘP MỪNG CƯỚI QR
+    ===================================================================== */
+    function openRsvpDialog() {
+      const dialog = document.getElementById("rsvp-dialog");
+      dialog.classList.remove("hidden");
+      dialog.classList.add("flex");
+    }
+
+    function closeRsvpDialog() {
+      const dialog = document.getElementById("rsvp-dialog");
+      dialog.classList.add("hidden");
+      dialog.classList.remove("flex");
+    }
+
+    document.getElementById("rsvp-dialog").addEventListener("click", (e) => {
+      if (e.target.id === "rsvp-dialog") closeRsvpDialog();
+    });
+
+    async function submitRsvpForm(event) {
+      event.preventDefault();
+
+      const nameInput = document.getElementById("input-guest-name");
+      const attendanceSelect = document.getElementById("select-attendance");
+      const partyInput = document.getElementById("input-party-note");
+      const wishInput = document.getElementById("input-wish-msg");
+      const submitBtn = document.getElementById("btn-submit-rsvp");
+
+      const name = nameInput.value.trim();
+      const attending = attendanceSelect.value;
+      const note = partyInput.value.trim();
+      const wish = wishInput.value.trim() || "Chúc hai bạn trăm năm hạnh phúc!";
+
+      if (!name) return;
+
+      const record = {
+        timestamp: new Date().toLocaleString("vi-VN"),
+        name,
+        attending,
+        note,
+        wish
+      };
+
+      const scriptUrl = (WEDDING_CONFIG.GOOGLE_SCRIPT_URL || "").trim();
+      if (scriptUrl) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang gửi...";
+        try {
+          await fetch(scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(record)
+          });
+        } catch (err) {
+          console.warn("Lỗi gửi dữ liệu tới Google Sheets:", err);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Gửi Xác Nhận";
+        }
+      }
+
+      const updatedList = [record, ...loadStoredWishes()];
+      saveStoredWishes(updatedList);
+      addWishItemToFeed(record, true);
+
+      nameInput.value = "";
+      partyInput.value = "";
+      wishInput.value = "";
+
+      showToast(
+        scriptUrl
+          ? `Đã gửi xác nhận của ${name} tới Google Sheets!`
+          : `Đã lưu xác nhận của ${name} vào danh sách!`
+      );
+    }
+
+    function addWishItemToFeed(item, prepend) {
+      const feed = document.getElementById("wish-feed-list");
+      const row = document.createElement("div");
+      row.className = "rounded-xl bg-white/95 border border-[#264818]/20 p-3 text-left shadow-2xs";
+
+      const statusLabel = item.attending || item.attendance || "Đã gửi";
+      const subMeta = [item.note, item.timestamp].filter(Boolean).join(" • ");
+
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-bold text-xs text-[#264818]">${escapeHtml(item.name)}</span>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#264818] text-white">${escapeHtml(statusLabel)}</span>
+        </div>
+        ${subMeta ? `<p class="text-[10px] text-[#264818]/65 mb-1">${escapeHtml(subMeta)}</p>` : ""}
+        <p class="text-xs text-[#264818]/90 leading-relaxed">${escapeHtml(item.wish)}</p>
+      `;
+      if (prepend) {
+        feed.prepend(row);
+      } else {
+        feed.appendChild(row);
+      }
+    }
+
+    let currentGiftNumber = "";
+
+    function openGiftDialog(side) {
+      const acc = side === "groom" ? WEDDING_CONFIG.giftAccounts.groom : WEDDING_CONFIG.giftAccounts.bride;
+      currentGiftNumber = acc.accountNumber;
+
+      document.getElementById("gift-dialog-heading").textContent = acc.title;
+      document.getElementById("gift-bank-label").textContent = acc.bankName;
+      document.getElementById("gift-owner-label").textContent = acc.accountName;
+      document.getElementById("gift-stk-label").textContent = acc.accountNumber;
+
+      renderQrPatternCanvas(`${acc.bankName}|${acc.accountName}|${acc.accountNumber}`);
+
+      const dialog = document.getElementById("gift-dialog");
+      dialog.classList.remove("hidden");
+      dialog.classList.add("flex");
+    }
+
+    function closeGiftDialog() {
+      const dialog = document.getElementById("gift-dialog");
+      dialog.classList.add("hidden");
+      dialog.classList.remove("flex");
+    }
+
+    document.getElementById("gift-dialog").addEventListener("click", (e) => {
+      if (e.target.id === "gift-dialog") closeGiftDialog();
+    });
+
+    function renderQrPatternCanvas(seedText) {
+      const canvas = document.getElementById("gift-qr-canvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      const cells = 21;
+      const cellSize = size / cells;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      function drawFinder(ox, oy) {
+        ctx.fillStyle = "#264818";
+        ctx.fillRect(ox * cellSize, oy * cellSize, 7 * cellSize, 7 * cellSize);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect((ox + 1) * cellSize, (oy + 1) * cellSize, 5 * cellSize, 5 * cellSize);
+        ctx.fillStyle = "#264818";
+        ctx.fillRect((ox + 2) * cellSize, (oy + 2) * cellSize, 3 * cellSize, 3 * cellSize);
+      }
+
+      drawFinder(0, 0);
+      drawFinder(cells - 7, 0);
+      drawFinder(0, cells - 7);
+
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      ctx.fillStyle = "#264818";
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= cells - 8;
+          const inBottomLeft = r >= cells - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+          hash ^= r * 31 + c * 17;
+          hash = Math.imul(hash, 16777619);
+          if (((hash >>> 0) % 100) < 46) {
+            ctx.fillRect(c * cellSize + 0.5, r * cellSize + 0.5, cellSize - 1, cellSize - 1);
+          }
+        }
+      }
+    }
+
+    function copyAccountStk() {
+      if (!currentGiftNumber) return;
+      const helper = document.createElement("textarea");
+      helper.value = currentGiftNumber;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "absolute";
+      helper.style.left = "-9999px";
+      document.body.appendChild(helper);
+      helper.select();
+
+      try {
+        document.execCommand("copy");
+        showToast(`Đã sao chép STK: ${currentGiftNumber}`);
+      } catch (e) {
+        showToast("Không thể sao chép tự động.");
+      }
+
+      document.body.removeChild(helper);
+    }
+
+    /* =====================================================================
+       8. REVEAL CHỮ & HÌNH ẢNH (OBSERVER + FALLBACK ĐẢM BẢO KHÔNG BAO GIỜ KẸT)
+    ===================================================================== */
+    let observerRef = null;
+
+    function checkVisibleReveals() {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      document.querySelectorAll(".reveal-text, .reveal-image").forEach((el) => {
+        if (el.classList.contains("is-revealed")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.94 && rect.bottom > -24) {
+          el.classList.add("is-revealed");
+          if (observerRef) observerRef.unobserve(el);
+        }
+      });
+    }
+
+    function setupScrollReveal() {
+      const items = document.querySelectorAll(".reveal-text, .reveal-image");
+
+      if ("IntersectionObserver" in window) {
+        observerRef = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
+                entry.target.classList.add("is-revealed");
+                observerRef.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.04, rootMargin: "0px 0px -10px 0px" }
+        );
+        items.forEach((el) => observerRef.observe(el));
+      }
+
+      checkVisibleReveals();
+      window.addEventListener("scroll", checkVisibleReveals, { passive: true });
+      window.addEventListener("resize", checkVisibleReveals, { passive: true });
+
+      // Fallback an toàn để phần tử không bao giờ kẹt ở trạng thái ẩn nếu lướt nhanh
+      setInterval(() => {
+        const screen = document.getElementById("envelope-screen");
+        if (screen && screen.classList.contains("is-dismissed")) {
+          checkVisibleReveals();
+        }
+      }, 450);
+    }
+
+    let toastTimerId = null;
+    function showToast(message) {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-text").textContent = message;
+      banner.classList.remove("opacity-0", "-translate-y-3");
+      banner.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => {
+        banner.classList.remove("opacity-100", "translate-y-0");
+        banner.classList.add("opacity-0", "-translate-y-3");
+      }, 2500);
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value == null ? "" : String(value);
+      return div.innerHTML;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const fsModal = document.getElementById("fullscreen-photo-modal");
+      const rsvpModal = document.getElementById("rsvp-dialog");
+      const giftModal = document.getElementById("gift-dialog");
+
+      if (!fsModal.classList.contains("hidden")) {
+        if (e.key === "Escape") closeAlbumFullscreen();
+        if (e.key === "ArrowLeft") { prevAlbumSlide(); syncFullscreenPhoto(); }
+        if (e.key === "ArrowRight") { nextAlbumSlide(); syncFullscreenPhoto(); }
+      } else if (!rsvpModal.classList.contains("hidden") && e.key === "Escape") {
+        closeRsvpDialog();
+      } else if (!giftModal.classList.contains("hidden") && e.key === "Escape") {
+        closeGiftDialog();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyWeddingConfig();
+      buildCalendar();
+      runRealtimeCountdown();
+      setupScrollReveal();
+    });
+  </script>
+</body>
+</html>
