@@ -1728,97 +1728,53 @@
       document.getElementById("fullscreen-counter").textContent = `${currentAlbumIdx + 1} / ${photos.length}`;
     }
 
-    /* =====================================================================
-       5. MỞ BAO THƯ 3D & NHẠC NỀN WEB AUDIO API PIANO NHẸ NHÀNG
+/* =====================================================================
+       5. MỞ BAO THƯ 3D & NHẠC NỀN FILE MP3 (images/em-dong-y.mp3)
     ===================================================================== */
-    let audioContext = null;
-    let pianoLoopTimer = null;
+    const bgAudio = new Audio("images/em-dong-y.mp3");
+    bgAudio.loop = true;
+    bgAudio.preload = "auto";
+    bgAudio.volume = 0.65; // Điều chỉnh âm lượng từ 0.0 đến 1.0 nếu cần
+
     let isMusicOn = false;
-    let stepIndex = 0;
 
-    const pianoNotes = [
-      523.25, 659.25, 783.99, 659.25,
-      587.33, 783.99, 880.00, 783.99,
-      523.25, 659.25, 783.99, 987.77,
-      880.00, 783.99, 659.25, 587.33
-    ];
+    function startBackgroundMusic() {
+      if (!bgAudio) return;
 
-    function playGentlePianoTone(freq) {
-      if (!audioContext) return;
-      try {
-        const now = audioContext.currentTime;
-        const osc = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.04, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
-
-        osc.connect(gain);
-        gain.connect(audioContext.destination);
-
-        osc.start(now);
-        osc.stop(now + 1.4);
-      } catch (e) {
-        // Bỏ qua nếu thiết bị chặn phát âm thanh tự động
-      }
+      bgAudio.play()
+        .then(() => {
+          isMusicOn = true;
+          refreshMusicDiscUI();
+        })
+        .catch(() => {
+          // Trình duyệt chặn autoplay hoặc chưa tải được file âm thanh
+          isMusicOn = false;
+          refreshMusicDiscUI();
+        });
     }
 
-    function startPianoMusic() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-
-        if (!audioContext) {
-          audioContext = new AudioCtx();
-        }
-        if (audioContext.state === "suspended") {
-          audioContext.resume();
-        }
-        if (pianoLoopTimer) {
-          clearInterval(pianoLoopTimer);
-        }
-
-        playGentlePianoTone(pianoNotes[stepIndex % pianoNotes.length]);
-        stepIndex++;
-
-        pianoLoopTimer = setInterval(() => {
-          if (isMusicOn && audioContext && audioContext.state === "running") {
-            playGentlePianoTone(pianoNotes[stepIndex % pianoNotes.length]);
-            stepIndex++;
-          }
-        }, 720);
-
-        isMusicOn = true;
-        refreshMusicDiscUI();
-      } catch (err) {
-        isMusicOn = false;
-        refreshMusicDiscUI();
-      }
-    }
-
-    function stopPianoMusic() {
+    function stopBackgroundMusic() {
       isMusicOn = false;
-      if (pianoLoopTimer) {
-        clearInterval(pianoLoopTimer);
-        pianoLoopTimer = null;
-      }
-      if (audioContext && audioContext.state === "running") {
-        audioContext.suspend().catch(() => {});
-      }
+      bgAudio.pause();
       refreshMusicDiscUI();
     }
 
     function toggleMusic() {
       if (isMusicOn) {
-        stopPianoMusic();
+        stopBackgroundMusic();
         showToast("Đã tắt nhạc nền");
       } else {
-        startPianoMusic();
-        showToast("Đang phát nhạc nền piano nhẹ nhàng");
+        bgAudio.play()
+          .then(() => {
+            isMusicOn = true;
+            refreshMusicDiscUI();
+            showToast("Đang phát: Em Đồng Ý");
+          })
+          .catch(() => {
+            isMusicOn = false;
+            refreshMusicDiscUI();
+            showToast("Không thể phát file nhạc (kiểm tra đường dẫn images/em-dong-y.mp3)");
+          });
       }
     }
 
@@ -1826,6 +1782,8 @@
       const ring = document.getElementById("music-disc-ring");
       const n1 = document.getElementById("music-note-1");
       const n2 = document.getElementById("music-note-2");
+
+      if (!ring || !n1 || !n2) return;
 
       if (isMusicOn) {
         ring.classList.add("disc-spinning");
@@ -1837,6 +1795,19 @@
         n2.classList.add("hidden");
       }
     }
+
+    // Đồng bộ trạng thái nếu audio bị pause hoặc kết thúc ngoài ý muốn
+    bgAudio.addEventListener("pause", () => {
+      if (!bgAudio.ended) {
+        isMusicOn = false;
+        refreshMusicDiscUI();
+      }
+    });
+
+    bgAudio.addEventListener("error", () => {
+      isMusicOn = false;
+      refreshMusicDiscUI();
+    });
 
     /* Reset lại trạng thái ẩn để khi mở bao thư, chữ & ảnh chạy hiệu ứng vào rõ ràng */
     function prepareMainEntranceSequence() {
@@ -1869,7 +1840,7 @@
       stage.classList.add("is-opening");
 
       if (!isMusicOn) {
-        startPianoMusic();
+        startBackgroundMusic();
       }
 
       setTimeout(() => {
