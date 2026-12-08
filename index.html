@@ -1500,8 +1500,10 @@
       renderAlbumSliderAndThumbs();
 
       const feed = document.getElementById("wish-feed-list");
-      feed.innerHTML = "";
-      loadStoredWishes().forEach((item) => addWishItemToFeed(item, false));
+  if (feed) {
+    feed.innerHTML = "";
+    loadStoredWishes().forEach((item) => addWishItemToFeed(item, false));
+  }
     }
 
     /* =====================================================================
