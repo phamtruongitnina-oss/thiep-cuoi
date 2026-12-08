@@ -1967,7 +1967,7 @@
       if (e.target.id === "rsvp-dialog") closeRsvpDialog();
     });
 
-    async function submitRsvpForm(event) {
+async function submitRsvpForm(event) {
       event.preventDefault();
 
       const nameInput = document.getElementById("input-guest-name");
@@ -2012,19 +2012,17 @@
 
       const updatedList = [record, ...loadStoredWishes()];
       saveStoredWishes(updatedList);
-      addWishItemToFeed(record, true);
+      if (document.getElementById("wish-feed-list")) {
+        addWishItemToFeed(record, true);
+      }
 
       nameInput.value = "";
       partyInput.value = "";
       wishInput.value = "";
 
-      showToast(
-        scriptUrl
-          ? `Đã gửi xác nhận của ${name} tới Google Sheets!`
-          : `Đã lưu xác nhận của ${name} vào danh sách!`
-      );
+      closeRsvpDialog();
+      showToast(`Đã gửi lời chúc của ${name} thành công!`);
     }
-
     function addWishItemToFeed(item, prepend) {
       const feed = document.getElementById("wish-feed-list");
       const row = document.createElement("div");
